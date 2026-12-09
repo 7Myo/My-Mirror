@@ -51,11 +51,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: windows
+          name: windows
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          pattern: linux-direct
+          name: linux-direct
           path: dist
       - env:
           GH_TOKEN: ${{ github.token }}
