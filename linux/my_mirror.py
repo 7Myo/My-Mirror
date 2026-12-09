@@ -93,7 +93,7 @@ class Mirror:
         root.after(400, self.poll)
 
     def label(self, text, font="TkDefaultFont", foreground=FOREGROUND, underline=-1):
-        label = tk.Label(self.root, text=text, font=font, bg=BACKGROUND, fg=FOREGROUND,
+        label = tk.Label(self.root, text=text, font=font, bg=BACKGROUND, fg=foreground,
                          anchor="w", justify="left", wraplength=350, underline=underline)
         label.pack(fill="x", pady=4)
 
