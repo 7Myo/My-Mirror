@@ -95,13 +95,13 @@ class Mirror:
     def label(self, text, font="TkDefaultFont", foreground=FOREGROUND, underline=-1):
         label = tk.Label(self.root, text=text, font=font, bg=BACKGROUND, fg=FOREGROUND,
                          anchor="w", justify="left", wraplength=350, underline=underline)
-        label.config(fg=foreground)
         label.pack(fill="x", pady=4)
-        return label
 
     def start(self):
         if self.preparing or self.process is not None:
             return
+        self.action.pack(anchor="w", pady=8)
+        self.code_value.set("—")
         if shutil.which("uxplay") is None:
             self.status.config(text="Une préparation AirPlay est nécessaire.")
             self.action.config(text="Préparer AirPlay", command=self.prepare)
@@ -182,7 +182,8 @@ class Mirror:
             else:
                 self.start()
         if self.process is not None and self.process.poll() is not None:
-            self.log.seek(0)
+            self.log.seek(0, os.SEEK_END)
+            self.log.seek(max(0, self.log.tell() - 8192))
             detail = self.log.read(8192).decode("utf-8", errors="replace")
             self.stop()
             self.status.config(text="Le moteur AirPlay s’est arrêté. Vérifie Avahi et les autres récepteurs.")

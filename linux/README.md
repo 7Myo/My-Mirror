@@ -17,6 +17,8 @@ Pour construire le paquet, utilise un poste Linux x86_64 avec Flatpak Builder et
 
 ## Exécutable direct (option secondaire)
 
+Le lanceur direct [1.4.1](https://github.com/7Myo/My-Mirror/releases/download/v1.4.1/MyMirror-Linux-x86_64) corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.4.0 reste inchangé.
+
 `MyMirror-Linux-x86_64` est un fichier ELF construit depuis Windows. Il utilise Python, Tkinter et UxPlay du système. Les étapes ci-dessous concernent ce mode et le lancement du code source.
 
 ## Ubuntu et Debian

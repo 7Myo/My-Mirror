@@ -22,7 +22,7 @@ func notify(message string) {
 
 func main() {
     if len(os.Args) > 1 && os.Args[1] == "--version" {
-        fmt.Println("My Mirror Linux 1.4.0")
+        fmt.Println("My Mirror Linux 1.4.1")
         return
     }
     python, err := exec.LookPath("python3")

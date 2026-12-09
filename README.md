@@ -4,6 +4,10 @@
 
 My Mirror affiche l’écran d’un iPhone dans une fenêtre Windows. L’iPhone utilise la recopie AirPlay du Centre de contrôle.
 
+## Version de maintenance 1.4.1
+
+Cette version conserve le fonctionnement Windows et corrige la reprise après un échec du moteur dans le lanceur Linux direct. Les téléchargements Windows et Linux directs sont disponibles dans la [release 1.4.1](https://github.com/7Myo/My-Mirror/releases/tag/v1.4.1). Le Flatpak ci-dessous reste en préversion 1.4.0 et ne contient pas encore ces corrections.
+
 ## Démarrage
 
 1. Télécharge et ouvre `MyMirror.exe` depuis les [versions GitHub](https://github.com/7Myo/My-Mirror/releases/latest) sur Windows x64.
@@ -95,6 +99,16 @@ Les instructions de compilation, l’exécutable direct et la définition Nix so
 ## Compilation
 
 Exécute `powershell.exe -NoProfile -File .\build.ps1` depuis le dossier du projet. Le script utilise le compilateur C# de .NET Framework fourni avec Windows x64 et produit `MyMirror.exe`.
+
+## Vérifications et limites
+
+La compilation Windows x64, la compilation du lanceur Linux direct et les tests de régression Linux sont exécutés dans [GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml). Les tests couvrent les échecs de lancement, le retour du bouton de préparation, les dernières erreurs du journal et les arguments audio. Pour les lancer depuis le dépôt avec Python 3 et Tkinter :
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+La compilation ne valide pas une session AirPlay réelle. La recopie depuis un iPhone et l’exécution Windows de cette version restent à vérifier sur le matériel concerné. Aucune capture de cette version n’est incluse : le bureau graphique de l’environnement de maintenance n’a pas pu démarrer.
 
 ## Fonctionnement
 
