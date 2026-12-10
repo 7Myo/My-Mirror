@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="logo.svg" width="72" height="72" alt="Logo My Mirror">
+  <img src="docs/brand/app-icon.svg" width="72" height="72" alt="Logo My Mirror">
   <h1>My Mirror</h1>
   <p>L’écran de ton iPhone sur ton PC, avec AirPlay.</p>
   <p><a href="https://github.com/7Myo/My-Mirror/releases/latest">Télécharger</a> · <a href="#première-connexion">Première connexion</a> · <a href="#dépannage">Dépannage</a> · <a href="linux/README.md">Guide Linux</a></p>
@@ -9,12 +9,12 @@ My Mirror reçoit la recopie d’écran d’un iPhone sur le réseau local. Sur 
 
 ## Télécharger pour Windows
 
-**Windows x64 · Version 1.5.0**
+**Windows x64 · Version 1.5.1**
 
 | Format | Téléchargement | À choisir si… |
 | --- | --- | --- |
-| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
-| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
+| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
+| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
 
 L’installateur ajoute **My Mirror** au menu Démarrer et propose un raccourci bureau facultatif. Il installe l’application pour ton compte dans `%LOCALAPPDATA%\Programs\My Mirror`, sans élévation pour le lanceur lui-même. Tu peux ensuite la désinstaller depuis **Paramètres → Applications → Applications installées**.
 
@@ -30,7 +30,13 @@ La version portable n’ajoute aucune entrée au menu Démarrer : c’est pour c
   <img src="docs/screenshots/windows-home.png" width="440" alt="Accueil Windows de My Mirror : état du récepteur, zone du code AirPlay, option son et bouton Réessayer">
 </p>
 
-Capture de l’interface Windows 1.5.0 compilée, ouverte en mode manuel avant connexion. Aucun iPhone n’est connecté sur cette capture ; le code apparaît au démarrage effectif du récepteur.
+Interface Windows 1.5.1 avec le nouveau logo **Écrans** en noir et blanc, ouverte en mode manuel avant connexion. Le code apparaît au démarrage effectif du récepteur.
+
+<p align="center">
+  <img src="docs/screenshots/linux-home.png" width="440" alt="Accueil Linux de My Mirror avec le nouveau logo et le bouton Préparer AirPlay">
+</p>
+
+Interface Linux 1.5.1 avant la préparation d’AirPlay. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
 
 ## Première connexion
 
@@ -63,14 +69,14 @@ My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **
 
 ## Linux
 
-Deux formats existent, avec des versions distinctes :
+Deux formats sont disponibles dans la même release **1.5.1** :
 
 | Format | Version | Prérequis |
 | --- | --- | --- |
-| [Lanceur direct x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Linux-x86_64) | 1.5.0 | Python 3, Tkinter, UxPlay et Avahi installés sur le système. |
-| [Flatpak x86_64](https://github.com/7Myo/My-Mirror/releases/download/linux-v1.4.0/MyMirror-Linux-x86_64.flatpak) | Préversion 1.4.0 | Flatpak et Avahi sur l’hôte ; le paquet inclut UxPlay et l’interface. |
+| [Lanceur direct x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64) | 1.5.1 | Python 3, Tkinter, UxPlay et Avahi installés sur le système. |
+| [Flatpak x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak) | 1.5.1 | Flatpak et Avahi sur l’hôte ; le paquet inclut UxPlay et l’interface. |
 
-Le Flatpak 1.4.0 n’intègre pas les corrections du lanceur direct depuis 1.4.1. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
+Le Flatpak inclut le nouveau logo et les mêmes corrections de l’interface que le lanceur direct. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
 
 Consulte le **[guide Linux](linux/README.md)** pour l’installation sur Ubuntu, Debian, Arch et NixOS, les commandes Flatpak et les règles réseau.
 
@@ -84,7 +90,7 @@ powershell.exe -NoProfile -File .\build.ps1
 
 Pour produire l’installateur, installe [Inno Setup 6](https://jrsoftware.org/isinfo.php), puis compile `installer/MyMirror.iss` avec `ISCC.exe`. Le résultat est `dist/MyMirror-Setup-x64.exe`.
 
-[GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml) compile Windows et Linux, vérifie l’installation et la désinstallation Windows, la cible du raccourci Démarrer, les permissions nécessaires aux mises à jour et les régressions Linux. Il produit également la capture Windows depuis le véritable formulaire de l’application. Les scripts sont dans [scripts/](scripts/).
+[GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml) compile Windows et Linux, vérifie l’installation et la désinstallation Windows, la cible du raccourci Démarrer, les permissions nécessaires aux mises à jour et les régressions Linux. Le workflow [Captures](https://github.com/7Myo/My-Mirror/actions/workflows/screenshots.yml) renouvelle les images depuis les interfaces Windows et Linux. Les scripts sont dans [scripts/](scripts/).
 
 ```sh
 python3 -m unittest discover -s tests -v

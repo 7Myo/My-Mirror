@@ -4,7 +4,30 @@ Le format de distribution principal est **Flatpak**, commun à Ubuntu, Debian, A
 
 ## Flatpak
 
-Après installation de Flatpak sur le système, le paquet prévu s’installe avec la même commande sur chaque distribution.
+Télécharge [MyMirror-Linux-x86_64.flatpak 1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak).
+
+Prépare Flatpak et la découverte réseau sur l’hôte. Sur Ubuntu ou Debian :
+
+```sh
+sudo apt update
+sudo apt install flatpak avahi-daemon
+sudo systemctl enable --now avahi-daemon
+```
+
+Sur Arch :
+
+```sh
+sudo pacman -Syu flatpak avahi
+sudo systemctl enable --now avahi-daemon
+```
+
+Sur NixOS, active `services.flatpak.enable = true;` ainsi qu’Avahi et les ports décrits dans la section [Nix et NixOS](#nix-et-nixos), puis applique ta configuration.
+
+Ajoute Flathub pour les composants nécessaires, puis installe le paquet depuis le dossier du téléchargement :
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
 
 ```sh
 flatpak install --user ./MyMirror-Linux-x86_64.flatpak
@@ -13,11 +36,17 @@ flatpak run io.github.SevenMyo.MyMirror
 
 Le manifeste inclut Python, Tcl/Tk, UxPlay et les bibliothèques de découverte. L’application utilise le réseau local, le serveur graphique, la sortie audio et l’accélération graphique. Le service Avahi du système hôte doit fonctionner et le pare-feu doit laisser passer mDNS (UDP 5353) et AirPlay (TCP/UDP 7010 à 7012).
 
+Pour mettre à jour une ancienne installation, télécharge le nouveau paquet puis relance `flatpak install --user ./MyMirror-Linux-x86_64.flatpak`. Pour désinstaller :
+
+```sh
+flatpak uninstall --user io.github.SevenMyo.MyMirror
+```
+
 Pour construire le paquet, utilise un poste Linux x86_64 avec Flatpak Builder et le dépôt Flathub configuré, puis exécute `sh linux/flatpak/build.sh`. La construction et l’installation du paquet ont été validées sur Ubuntu dans GitHub Actions.
 
 ## Exécutable direct (option secondaire)
 
-Le lanceur direct [1.5.0](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Linux-x86_64) conserve les corrections de reprise introduites en 1.4.1 : il corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.4.0 reste inchangé.
+Le lanceur direct [1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64) conserve les corrections de reprise introduites en 1.4.1 : il corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.5.1 inclut les mêmes corrections et le nouveau logo.
 
 `MyMirror-Linux-x86_64` est un fichier ELF compilé dans GitHub Actions. Il utilise Python, Tkinter et UxPlay du système. Les étapes ci-dessous concernent ce mode et le lancement du code source.
 
