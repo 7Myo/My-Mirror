@@ -1,0 +1,27 @@
+name: Refresh Windows screenshot
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and capture real Windows interface
+        shell: powershell
+        run: |
+          .\build.ps1
+          powershell.exe -NoProfile -STA -File .\scripts\capture-windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Capture failed' }
+      - name: Commit refreshed screenshot
+        shell: bash
+        run: |
+          git config user.name 7myo
+          git config user.email myo.dev@proton.me
+          git add docs/screenshots/windows-home.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Windows screenshot from compiled application"
+            git push origin HEAD:main
+          fi
