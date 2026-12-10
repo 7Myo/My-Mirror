@@ -85,7 +85,7 @@ internal sealed class Mirror : Form
         var header = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 2, RowCount = 2 };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var mark = new PictureBox { Image = Icon.ToBitmap(), Size = new Size(54, 54), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 14, 0) };
+        var mark = new PictureBox { Image = LoadHeaderLogo(), Size = new Size(54, 54), SizeMode = PictureBoxSizeMode.Zoom, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 14, 0) };
         header.Controls.Add(mark, 0, 0);
         header.SetRowSpan(mark, 2);
         header.Controls.Add(new Label { Text = "My Mirror", AutoSize = true, Font = new Font("Segoe UI", 23, FontStyle.Bold) }, 1, 0);
@@ -130,6 +130,7 @@ internal sealed class Mirror : Form
         };
         FormClosed += delegate
         {
+            mark.Image.Dispose();
             timer.Dispose();
             if (tray != null) tray.Dispose();
             if (trayMenu != null) trayMenu.Dispose();
@@ -139,6 +140,13 @@ internal sealed class Mirror : Form
         tray = new NotifyIcon { Icon = Icon, Text = "My Mirror", ContextMenuStrip = trayMenu, Visible = true };
         if (autoStart) Shown += async delegate { TryStart(); await CheckUpdate(); };
         else retry.Visible = true;
+    }
+
+    static Image LoadHeaderLogo()
+    {
+        using (var source = typeof(Mirror).Assembly.GetManifestResourceStream("MyMirror.Logo.png"))
+        using (var image = Image.FromStream(source))
+            return new Bitmap(image);
     }
 
     async Task CheckUpdate()
