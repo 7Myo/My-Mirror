@@ -17,9 +17,9 @@ Pour construire le paquet, utilise un poste Linux x86_64 avec Flatpak Builder et
 
 ## Exécutable direct (option secondaire)
 
-Le lanceur direct [1.4.1](https://github.com/7Myo/My-Mirror/releases/download/v1.4.1/MyMirror-Linux-x86_64) corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.4.0 reste inchangé.
+Le lanceur direct [1.5.0](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Linux-x86_64) conserve les corrections de reprise introduites en 1.4.1 : il corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.4.0 reste inchangé.
 
-`MyMirror-Linux-x86_64` est un fichier ELF construit depuis Windows. Il utilise Python, Tkinter et UxPlay du système. Les étapes ci-dessous concernent ce mode et le lancement du code source.
+`MyMirror-Linux-x86_64` est un fichier ELF compilé dans GitHub Actions. Il utilise Python, Tkinter et UxPlay du système. Les étapes ci-dessous concernent ce mode et le lancement du code source.
 
 ## Ubuntu et Debian
 
@@ -78,6 +78,6 @@ Sous Windows, utilise `linux/build.ps1` avec Go disponible dans le PATH. Le fich
 
 ## État de validation
 
-Le paquet Flatpak a été construit et installé sur un serveur Ubuntu. L’ouverture graphique, le démarrage d’UxPlay et le choix des arguments audio ont passé les tests. La recopie depuis un iPhone, les essais sur Debian/Arch/NixOS et la construction Nix restent à vérifier. L’exécutable ELF direct est une alternative construite depuis Windows, avec des dépendances système.
+Le paquet Flatpak a été construit et installé sur un serveur Ubuntu. L’ouverture graphique, le démarrage d’UxPlay et le choix des arguments audio ont passé les tests. La recopie depuis un iPhone, les essais sur Debian/Arch/NixOS et la construction Nix restent à vérifier. L’exécutable ELF direct est une alternative compilée dans GitHub Actions, avec des dépendances système.
 
 UxPlay ouvre sa propre fenêtre vidéo. L’accueil reste ouvert pour le code et le choix du son. Fermer l’accueil coupe la réception et ferme le moteur. La mise à jour automatique de la version Windows est propre à Windows à ce stade.

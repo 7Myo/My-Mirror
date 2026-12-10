@@ -1,119 +1,101 @@
-# My Mirror
+<div align="center">
+  <img src="logo.svg" width="72" height="72" alt="Logo My Mirror">
+  <h1>My Mirror</h1>
+  <p>L’écran de ton iPhone sur ton PC, avec AirPlay.</p>
+  <p><a href="https://github.com/7Myo/My-Mirror/releases/latest">Télécharger</a> · <a href="#première-connexion">Première connexion</a> · <a href="#dépannage">Dépannage</a> · <a href="linux/README.md">Guide Linux</a></p>
+</div>
 
-<img src="logo.svg" width="64" height="64" alt="Logo My Mirror">
+My Mirror reçoit la recopie d’écran d’un iPhone sur le réseau local. Sur Windows, la vidéo s’affiche dans la fenêtre de l’application. Le son AirPlay peut être activé ou désactivé. Aucun câble ni application iPhone supplémentaire n’est nécessaire.
 
-My Mirror affiche l’écran d’un iPhone dans une fenêtre Windows. L’iPhone utilise la recopie AirPlay du Centre de contrôle.
+## Télécharger pour Windows
 
-## Version de maintenance 1.4.1
+**Windows x64 · Version 1.5.0**
 
-Cette version conserve le fonctionnement Windows et corrige la reprise après un échec du moteur dans le lanceur Linux direct. Les téléchargements Windows et Linux directs sont disponibles dans la [release 1.4.1](https://github.com/7Myo/My-Mirror/releases/tag/v1.4.1). Le Flatpak ci-dessous reste en préversion 1.4.0 et ne contient pas encore ces corrections.
+| Format | Téléchargement | À choisir si… |
+| --- | --- | --- |
+| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
+| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
 
-## Démarrage
+L’installateur ajoute **My Mirror** au menu Démarrer et propose un raccourci bureau facultatif. Il installe l’application pour ton compte dans `%LOCALAPPDATA%\Programs\My Mirror`, sans élévation pour le lanceur lui-même. Tu peux ensuite la désinstaller depuis **Paramètres → Applications → Applications installées**.
 
-1. Télécharge et ouvre `MyMirror.exe` depuis les [versions GitHub](https://github.com/7Myo/My-Mirror/releases/latest) sur Windows x64.
-2. Si **Préparer AirPlay** apparaît, clique dessus. My Mirror télécharge [UxPlay Windows](https://github.com/leapbtw/uxplay-windows/releases), vérifie le fichier, puis prépare Bonjour si nécessaire. Windows peut demander une autorisation administrateur pour ces étapes. Si UxPlay tourne déjà séparément, quitte-le depuis la zone de notification puis clique sur **Réessayer**. Le récepteur **My-Mirror** démarre dès que les prérequis sont prêts.
-3. Sur le PC, laisse **Son AirPlay** coché pour recevoir le son ou décoche-le pour recevoir uniquement la vidéo. Changer l’option redémarre le récepteur et affiche un nouveau code.
-4. Connecte l’iPhone au même réseau que le PC. Ouvre **Centre de contrôle → Recopie de l’écran**, sélectionne **My-Mirror**, puis saisis le code affiché si l’iPhone le demande.
-5. La vidéo remplace l’accueil dans une fenêtre qui reprend les proportions initiales du rendu. Ferme cette fenêtre pour arrêter la recopie et quitter My Mirror.
+La version portable n’ajoute aucune entrée au menu Démarrer : c’est pour cela qu’un ancien `MyMirror.exe` posé sur le bureau peut ne pas apparaître dans la recherche Windows. Garde-le dans un dossier où ton compte peut écrire pour permettre les mises à jour.
 
-Windows peut demander d’autoriser le moteur UxPlay à recevoir les connexions locales lors de sa première utilisation. My Mirror fonctionne sans droits administrateur une fois UxPlay et Bonjour installés.
+> **Portable concerne le lanceur My Mirror.** Dans les deux formats, le moteur UxPlay Windows et Bonjour doivent être installés sur le PC. Leur préparation peut demander des droits administrateur.
 
-Au lancement, My Mirror vérifie les versions sur GitHub. Si une version stable plus récente est disponible, **Mettre à jour** apparaît dans l’accueil. Un clic télécharge le nouvel exécutable, vérifie son empreinte GitHub, remplace le fichier et relance My Mirror. Garde l’exécutable dans un dossier où ton compte peut écrire.
+**Tu utilisais déjà le portable ?** Quitte My Mirror depuis son icône près de l’horloge, lance l’installateur, puis supprime l’ancien exécutable et son ancien raccourci pour éviter les doublons. Tu n’as pas besoin de réinstaller UxPlay et Bonjour s’ils fonctionnent déjà.
 
-Au clavier, utilise **Alt+C** pour accéder au code et le copier. My Mirror reprend les couleurs Windows quand un thème de contraste est actif au démarrage.
+## Aperçu
+
+<p align="center">
+  <img src="docs/screenshots/windows-home.png" width="440" alt="Accueil Windows de My Mirror : état du récepteur, zone du code AirPlay, option son et bouton Réessayer">
+</p>
+
+Capture de l’interface Windows 1.5.0 compilée, ouverte en mode manuel avant connexion. Aucun iPhone n’est connecté sur cette capture ; le code apparaît au démarrage effectif du récepteur.
+
+## Première connexion
+
+1. **Ouvre My Mirror.** Après installation, tape `My Mirror` dans le menu Démarrer. Avec le portable, ouvre `MyMirror.exe`.
+2. **Prépare AirPlay si demandé.** Clique sur **Préparer AirPlay**. L’application télécharge [UxPlay Windows](https://github.com/leapbtw/uxplay-windows/releases), vérifie le fichier et prépare Bonjour si nécessaire. Accepte les demandes Windows nécessaires à ces composants.
+3. **Utilise le même réseau.** Connecte l’iPhone et le PC au même réseau local. Si Windows le demande, autorise UxPlay sur ton réseau privé.
+4. **Sur l’iPhone**, ouvre **Centre de contrôle → Recopie de l’écran → My-Mirror**. Saisis le code affiché sur le PC si demandé.
+5. **Profite de la recopie.** La vidéo remplace l’accueil et la fenêtre reprend les proportions initiales du rendu. Fermer la fenêtre vidéo arrête la recopie et quitte l’application.
+
+### Son et code de connexion
+
+**Son AirPlay** est coché par défaut. Décoche-le pour recevoir uniquement la vidéo. Changer cette option redémarre le récepteur, change le code et nécessite de reconnecter l’iPhone.
+
+**Alt+C** permet d’accéder au code pour le copier. Les couleurs de contraste Windows sont prises en compte au démarrage.
+
+### Mises à jour
+
+My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **Mettre à jour** apparaît, un clic télécharge le nouvel exécutable, vérifie son empreinte GitHub, remplace le lanceur et le relance. Ce fonctionnement est commun aux versions portable et installée. Les sommes SHA-256 sont aussi disponibles dans chaque release.
+
+## Dépannage
+
+| Problème | Que faire |
+| --- | --- |
+| My Mirror n’apparaît pas dans la recherche Windows | Installe **MyMirror-Setup-x64.exe**, puis cherche `My Mirror`. Le portable ne crée pas de raccourci Démarrer. Windows peut prendre un moment pour actualiser les résultats. |
+| L’iPhone ne voit pas **My-Mirror** | Vérifie le réseau commun, Bonjour et l’autorisation du pare-feu sur le réseau privé. Les réseaux invités ou isolés peuvent bloquer la communication entre appareils. |
+| UxPlay est déjà en cours d’exécution | Quitte UxPlay depuis sa zone de notification, puis clique sur **Réessayer** dans My Mirror. |
+| La préparation demande une autorisation administrateur | Elle concerne les composants UxPlay/Bonjour. Le lanceur fonctionne ensuite sans droits administrateur. |
+| Le code a changé ou la recopie a été coupée après un changement de son | Sélectionne à nouveau **My-Mirror** sur l’iPhone et saisis le nouveau code. |
+| Une mise à jour ne peut pas remplacer le portable | Place l’exécutable dans un dossier où ton compte peut écrire, ou utilise l’installateur. |
 
 ## Linux
 
-My Mirror pour Linux utilise le même paquet **Flatpak** sur Ubuntu, Debian, Arch et NixOS. La fenêtre blanche reprend le logo, le nom **My-Mirror**, le grand code AirPlay et la case **Son AirPlay** cochée par défaut.
+Deux formats existent, avec des versions distinctes :
 
-### 1. Préparer Flatpak et la découverte réseau
+| Format | Version | Prérequis |
+| --- | --- | --- |
+| [Lanceur direct x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.0/MyMirror-Linux-x86_64) | 1.5.0 | Python 3, Tkinter, UxPlay et Avahi installés sur le système. |
+| [Flatpak x86_64](https://github.com/7Myo/My-Mirror/releases/download/linux-v1.4.0/MyMirror-Linux-x86_64.flatpak) | Préversion 1.4.0 | Flatpak et Avahi sur l’hôte ; le paquet inclut UxPlay et l’interface. |
 
-Sur Ubuntu ou Debian :
+Le Flatpak 1.4.0 n’intègre pas les corrections du lanceur direct depuis 1.4.1. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
 
-```sh
-sudo apt update
-sudo apt install flatpak avahi-daemon
-sudo systemctl enable --now avahi-daemon
+Consulte le **[guide Linux](linux/README.md)** pour l’installation sur Ubuntu, Debian, Arch et NixOS, les commandes Flatpak et les règles réseau.
+
+## Compilation et vérifications
+
+Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :
+
+```powershell
+powershell.exe -NoProfile -File .\build.ps1
 ```
 
-Sur Arch :
+Pour produire l’installateur, installe [Inno Setup 6](https://jrsoftware.org/isinfo.php), puis compile `installer/MyMirror.iss` avec `ISCC.exe`. Le résultat est `dist/MyMirror-Setup-x64.exe`.
 
-```sh
-sudo pacman -Syu flatpak avahi
-sudo systemctl enable --now avahi-daemon
-```
-
-Sur NixOS, ajoute ces réglages à ta configuration système, puis applique-la :
-
-```nix
-services.flatpak.enable = true;
-services.avahi = {
-  enable = true;
-  publish.enable = true;
-  publish.userServices = true;
-  openFirewall = true;
-};
-networking.firewall.allowedTCPPorts = [ 7010 7011 7012 ];
-networking.firewall.allowedUDPPorts = [ 7010 7011 7012 ];
-```
-
-```sh
-sudo nixos-rebuild switch
-```
-
-Si ton pare-feu bloque les connexions locales, autorise mDNS sur UDP 5353 et AirPlay sur TCP/UDP 7010 à 7012 pour ton réseau local. Le téléphone et le PC doivent être sur le même réseau, avec la communication entre appareils autorisée.
-
-### 2. Installer My Mirror
-
-Ajoute le dépôt des composants Flatpak une seule fois :
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-```
-
-Télécharge [MyMirror-Linux-x86_64.flatpak](https://github.com/7Myo/My-Mirror/releases/download/linux-v1.4.0/MyMirror-Linux-x86_64.flatpak). Dans le dossier du téléchargement :
-
-```sh
-flatpak install --user ./MyMirror-Linux-x86_64.flatpak
-flatpak run io.github.SevenMyo.MyMirror
-```
-
-Le paquet inclut l’interface Python/Tkinter, UxPlay et ses bibliothèques. Flatpak installe le runtime nécessaire. Le service Avahi et les règles de pare-feu restent des réglages du système hôte.
-
-### 3. Partager l’écran de l’iPhone
-
-Ouvre My Mirror depuis le menu des applications ou avec la commande ci-dessus. Laisse **Son AirPlay** coché pour recevoir le son, puis choisis **My-Mirror** dans **Centre de contrôle → Recopie de l’écran** sur l’iPhone. Saisis le code affiché si l’iPhone le demande.
-
-Sur Linux, UxPlay ouvre sa propre fenêtre vidéo et l’accueil reste ouvert. Fermer l’accueil coupe la réception et ferme le moteur. L’installation Flatpak, l’ouverture de l’interface, le démarrage du récepteur et le choix du son ont été testés automatiquement sur Ubuntu. Cette première version Linux est une préversion : la réception vidéo depuis un iPhone et les essais sur Debian, Arch et NixOS restent à faire.
-
-### Mettre à jour ou désinstaller
-
-Pour une nouvelle release téléchargée, exécute `flatpak install --user ./MyMirror-Linux-x86_64.flatpak` à nouveau. La mise à jour automatique intégrée au lanceur Windows est spécifique à Windows.
-
-```sh
-flatpak uninstall --user io.github.SevenMyo.MyMirror
-```
-
-Les instructions de compilation, l’exécutable direct et la définition Nix sont dans le [guide technique Linux](linux/README.md).
-
-## Compilation
-
-Exécute `powershell.exe -NoProfile -File .\build.ps1` depuis le dossier du projet. Le script utilise le compilateur C# de .NET Framework fourni avec Windows x64 et produit `MyMirror.exe`.
-
-## Vérifications et limites
-
-La compilation Windows x64, la compilation du lanceur Linux direct et les tests de régression Linux sont exécutés dans [GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml). Les tests couvrent les échecs de lancement, le retour du bouton de préparation, les dernières erreurs du journal et les arguments audio. Pour les lancer depuis le dépôt avec Python 3 et Tkinter :
+[GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml) compile Windows et Linux, vérifie l’installation et la désinstallation Windows, la cible du raccourci Démarrer, les permissions nécessaires aux mises à jour et les régressions Linux. Il produit également la capture Windows depuis le véritable formulaire de l’application. Les scripts sont dans [scripts/](scripts/).
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-La compilation ne valide pas une session AirPlay réelle. La recopie depuis un iPhone et l’exécution Windows de cette version restent à vérifier sur le matériel concerné. Aucune capture de cette version n’est incluse : le bureau graphique de l’environnement de maintenance n’a pas pu démarrer.
+Ces vérifications ne remplacent pas un essai de recopie depuis un iPhone réel. L’indexation par la recherche Windows et la réception vidéo/audio doivent encore être vérifiées sur le matériel concerné. Le Flatpak a été testé automatiquement sur Ubuntu ; les essais sur Debian, Arch et NixOS restent à faire.
 
-## Fonctionnement
+## Fonctionnement et licences
 
-Le lanceur WinForms démarre le processus UxPlay avec le nom du récepteur et un code temporaire. Bonjour annonce le service sur le réseau local. UxPlay décode le flux AirPlay et My Mirror intègre la surface Direct3D dans sa propre fenêtre.
+Le lanceur Windows démarre UxPlay avec le nom **My-Mirror** et un code temporaire. Bonjour annonce le récepteur sur le réseau local. UxPlay décode le flux AirPlay et My Mirror intègre son rendu vidéo dans une fenêtre.
 
-My Mirror sauvegarde les paramètres UxPlay avant de les modifier. Il les restaure à l’arrêt normal ou au prochain démarrage après une fermeture forcée. Si UxPlay tourne encore après cette fermeture, quitte-le depuis la zone de notification, puis clique sur **Réessayer** dans My Mirror. Si le fichier a été modifié depuis, My Mirror garde les nouveaux réglages.
+My Mirror sauvegarde les paramètres UxPlay avant de les modifier et les restaure à l’arrêt normal ou au prochain démarrage après une fermeture forcée. Si les paramètres ont été modifiés entre-temps, les nouveaux réglages sont conservés.
 
-La [licence MIT](LICENSE) couvre le lanceur et son logo. [UxPlay](https://github.com/FDH2/UxPlay) et [UxPlay Windows](https://github.com/leapbtw/uxplay-windows) sont installés séparément et conservent leurs licences.
+Le lanceur et son logo sont sous [licence MIT](LICENSE). [UxPlay](https://github.com/FDH2/UxPlay) et [UxPlay Windows](https://github.com/leapbtw/uxplay-windows) sont distribués séparément et conservent leurs licences respectives.
