@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 internal sealed class AppUpdate
 {
-    public const string Current = "1.4.1";
+    public const string Current = "1.5.0";
     const string Repo = "7Myo/My-Mirror";
     string url, digest;
     public string Tag;

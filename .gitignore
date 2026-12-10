@@ -10,3 +10,4 @@ linux/flatpak/repo/
 linux/flatpak/.flatpak-builder/
 linux/flatpak/*.flatpak
 tests/__pycache__/
+dist/

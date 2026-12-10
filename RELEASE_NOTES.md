@@ -1,10 +1,10 @@
-Version de maintenance : fonctionnement AirPlay Windows conservé.
+Deux formats Windows sont désormais disponibles :
 
-- Linux : le bouton Réessayer reste accessible après un échec au redémarrage du moteur.
-- Linux : les erreurs affichées proviennent de la fin du journal, même lorsque celui-ci est long.
-- Nettoyage de deux opérations redondantes dans la création des libellés Linux.
-- README actualisé, tests de régression Linux et compilation Windows/Linux automatisés.
+- **MyMirror-Setup-x64.exe** : installation pour le compte Windows courant, raccourci dans le menu Démarrer pour retrouver My Mirror dans la recherche Windows, raccourci bureau facultatif et désinstallation depuis les paramètres Windows.
+- **MyMirror.exe** : lanceur portable, sans installation de My Mirror et sans ajout au menu Démarrer. Les composants AirPlay UxPlay et Bonjour restent nécessaires sur le PC.
 
-Télécharge **MyMirror.exe** sur Windows x64. Le fichier **MyMirror-Linux-x86_64** est le lanceur Linux direct : il nécessite Python 3, Tkinter, UxPlay et Avahi sur le système. Le Flatpak reste disponible dans la préversion **linux-v1.4.0** ; il n’intègre pas ces corrections Linux.
+L’installation se fait dans un dossier accessible en écriture au compte courant afin de conserver la mise à jour intégrée. Les deux formats utilisent le même exécutable et le même fonctionnement AirPlay. Pour passer du portable à la version installée, quitte d’abord My Mirror, lance l’installateur puis supprime ton ancien exécutable et son raccourci bureau.
 
-Validation : compilation Windows et Linux et tests de régression automatisés. La recopie réelle depuis un iPhone et l’exécution sur Windows restent à vérifier pour cette version.
+Le lanceur Linux direct est également disponible. Le Flatpak reste dans la préversion linux-v1.4.0.
+
+Validation automatique : compilation Windows/Linux, installation Windows silencieuse, cible du raccourci Démarrer, accès en écriture pour les mises à jour, désinstallation et tests de régression Linux. La réception AirPlay depuis un iPhone et l’indexation effective par la recherche Windows nécessitent une vérification sur un PC et un iPhone réels.

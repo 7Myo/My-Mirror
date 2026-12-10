@@ -45,11 +45,30 @@ jobs:
         run: |
           .\build.ps1
           $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$pwd\MyMirror.exe").FileVersion
-          if ($version -ne '1.4.1') { throw "Unexpected version: $version" }
+          if ($version -ne '1.5.0') { throw "Unexpected version: $version" }
+      - name: Build installer
+        shell: powershell
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\MyMirror.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+      - name: Check Windows installation and capture interface
+        shell: powershell
+        run: |
+          .\scripts\check-windows.ps1
+          powershell.exe -NoProfile -STA -File .\scripts\capture-windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Screenshot capture failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: MyMirror.exe
+          path: |
+            MyMirror.exe
+            dist/MyMirror-Setup-x64.exe
+          if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
     needs: [linux, windows]
@@ -73,5 +92,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
           cd dist
-          sha256sum MyMirror.exe MyMirror-Linux-x86_64 > SHA256SUMS
-          gh release create "$RELEASE_TAG" MyMirror.exe MyMirror-Linux-x86_64 SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "My Mirror ${RELEASE_TAG#v}" --notes-file ../RELEASE_NOTES.md --latest
+          mv dist/MyMirror-Setup-x64.exe ./MyMirror-Setup-x64.exe
+          rmdir dist
+          sha256sum MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 > SHA256SUMS
+          gh release create "$RELEASE_TAG" MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "My Mirror ${RELEASE_TAG#v}" --notes-file ../RELEASE_NOTES.md --latest
