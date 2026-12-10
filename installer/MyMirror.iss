@@ -1,4 +1,4 @@
-#define AppVersion "1.5.0"
+#define AppVersion "1.5.1"
 [Setup]
 AppId={{AB644F2A-BF76-446A-82B3-35230DCFC7EF}
 AppName=My Mirror

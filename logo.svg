@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#1a1c1f">
-  <path d="M3 7h58v35H46.5l-2.3-2.65h14.2V9.6H5.6v29.75h14.2L17.5 42H3z"/>
-  <path d="M32 31.5 53 56H11z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <title>My Mirror — Écrans</title>
+  <g stroke="#000" stroke-width="10" stroke-linejoin="round">
+    <path d="M174 192H40a24 24 0 0 1-24-24V76a24 24 0 0 1 24-24h172a24 24 0 0 1 24 24v32"/>
+    <rect x="186" y="124" width="64" height="104" rx="17"/>
+  </g>
 </svg>

@@ -10,6 +10,9 @@ on:
         description: Existing tag to rebuild and publish
         required: true
         type: string
+concurrency:
+  group: release-${{ inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -45,7 +48,7 @@ jobs:
         run: |
           .\build.ps1
           $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$pwd\MyMirror.exe").FileVersion
-          if ($version -ne '1.5.0') { throw "Unexpected version: $version" }
+          if ($version -ne '1.5.1') { throw "Unexpected version: $version" }
       - name: Build installer
         shell: powershell
         run: |
@@ -69,9 +72,14 @@ jobs:
             MyMirror.exe
             dist/MyMirror-Setup-x64.exe
           if-no-files-found: error
+  flatpak:
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
+    uses: ./.github/workflows/linux.yml
+    with:
+      ref: ${{ inputs.release_tag || github.ref }}
   release:
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
-    needs: [linux, windows]
+    needs: [linux, windows, flatpak]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -87,6 +95,10 @@ jobs:
         with:
           name: linux-direct
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: MyMirror-Linux-x86_64
+          path: dist
       - env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
@@ -94,5 +106,5 @@ jobs:
           cd dist
           mv dist/MyMirror-Setup-x64.exe ./MyMirror-Setup-x64.exe
           rmdir dist
-          sha256sum MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 > SHA256SUMS
-          gh release create "$RELEASE_TAG" MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "My Mirror ${RELEASE_TAG#v}" --notes-file ../RELEASE_NOTES.md --latest
+          sha256sum MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 MyMirror-Linux-x86_64.flatpak > SHA256SUMS
+          gh release create "$RELEASE_TAG" MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 MyMirror-Linux-x86_64.flatpak SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "My Mirror ${RELEASE_TAG#v}" --notes-file ../RELEASE_NOTES.md --latest

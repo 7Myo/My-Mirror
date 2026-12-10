@@ -14,6 +14,10 @@ NAME = "My-Mirror"
 BACKGROUND = "#ffffff"
 FOREGROUND = "#1a1c1f"
 
+# Generated from logo.svg by scripts/build-assets.py; keep references for Tk.
+LOGO_PNG = "iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAAACMRWrdAAAABmJLR0QA/wD/AP+gvaeTAAACP0lEQVRoge3ZPWgUQRjG8Z8SjRqQKFgI2pnGWERQg4gIghYBG0FExcbK4EdjY5HCQrCzNp2gZWyMhaASLPwIKBKLEERiYWOjGANqvNNY7ISsIfexyd7drtk/DO/d7DvL89wts+/MUFBQUFBQUJA5VtW43o4NzRCSkJ/4sZSBJ/AcJcxmsP3BGPrRVo+hNtzNgPAkbQQbaxm7GZJLuIEdWF3PL9JktuMKpkV671dL7kI5JJ5suLR02I8ZkeajlZIGQsLjJolKi1si3bfjnfHHrDvEvBl7FOKueGfc2NoQvzdFTnpMh7g+3pnFiSEVCmN5ozCWN+qqszLON7zGh3jn/2DsJfYs7CwexRayF5fQg44KOSW8wjW8X3jxnqjmutwYfUviomRrwin0ke1/rEe0jJpbI97B5wq5m3EVh0Nud5aNncMaDOFsHfkjeIZ96M/y5LE7xKE688sYDJ97s2xsbrk/XTXrX76G2JllY8uiMJY3VoSx2RBr7Q7ngrixTyF2tUJI2sSNPQnxNLa0QEuqxI0NYxyb8ADbWqIoJeIlVRmn8FRUlrzDQ0yGa81iwoLNz7TYiVGtO2QYDjrGwve+BNqPhzGjixXB4+gV7YsfQmeCG6fBRBo3qVbdvwgtl6yIF3TWmAmxPcGYufOHX1k29ibEYwnGHAzxbcpaUuUAfovOmwewrkpuBy6YP7g80nB1y+S6+ddACV8qtHIsb3DRO2WQM/io9vtvEueFIj4vlfxqbFV5IplSeQeroKCgAfwFB/7lr9DbmegAAAAASUVORK5CYII="
+ICON_PNG = "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QA/wD/AP+gvaeTAAAEsklEQVR4nO2bz0tcVxTHP/MjVluNjD9asFpogqOg9UczWQy6s9JtW3VhJC7cCCK4Ev8AGxCykS4iuG0VoTS6UtS2zsaAqDgp/qjpQMi4ChNN00wdlBlPF88HxcT3Qx3vzOgHDrzFuZdzvu++d899714H5lQA3wDNwKdAGfCRhXYqOABeAkHgZ2AS+Pesnd0Ffgckje0t8D2QYyfxG8Aj4CgFErgoCwGNVpIvABZSIOBkWAz4zij5GxmcvG5xoPU0AR6lQICXYW+BqpPJ3yWznnkz20Qb8biOBfgJ+PykKhlMMdp0uQxQifo7osJeAh840Yqcq8jHwNdO4CvVkSik1Ql8pjoKhdQ60KaFXNWRKOKNA+2FcGVxqg5ANW47zkVFRbS0tFBdXU1WVlayYrLNzs4OMzMzrK6unqm9pXmzt7dXotGopDJTU1NSUFBgqx6w9A4YGBhgaGgIgOnpaebm5ojFYmdS+6JxOBxUVVXR2dlJfn4+a2trNDY2sr+/b7kPQ4W8Xq8cHh5KIpGQ9vZ21dXbqVZaWirb29siIjI4OGinrbHDw4cPRURkdHRUeZJm5vf7RUQkEomIy+W6GAECgYCIiDQ3NytP0Iq9ePFCRETKy8st+ZtOg7m5Wo20t7dn5poSvHr1CoCbN29a8s+4OkBEbPlnnAB2uRZAdQCqufIC2FoLpAOTk5Osrq4SiUQs+WecAA8ePLDln5YCuN1uvF4vOTnv/vI7OjoiHA6zu7truT/DSmllZUVERO7cuaO8ysvLy5ORkRGJxWKGq8JEIiHj4+OSn59v2mfajACXy8Xs7Cx+v594PM7m5uZ7V6ROp5PKykra29upq6vD5/OZrgzTYgR0d3eLiEgoFJLbt28b+paWlkowGBQRkaGhIbO+00OAiYkJERHp6Oiw5O/z+UREZGtry9AvbeqAW7duAfDs2TNL/vrnsYqKCkO/tBHA4XAAWF7s6H56u9NIGwGSxbUAqgNQjWUBzJ6ldMVUAL2kLCsrS3owKjAVIBAIANDd3Z3sWJRhWCgUFxfL3t6eiIgMDw9LVlaWkkJoeXlZRER8Pp/lNjpGPqZrgUgkwv3793n8+DF9fX20tbURCASIRqM2dT4b4XDY9hLXLpbUbGhokKdPn57hj935WFlZUTsCdBYXF6mtraWuro6amhqys7PPrbwV9O/8ycL2cjgYDBIMBpMRixKuCyHVAVhF/zVXWFhoyd/j8QDw+vVrQ7+0EeDJkycA9Pf343abP7ldXV0AprtG0maTlMfjYX19nZKSEpaWlhgbG+Pg4OAdP7fbjd/vp6OjA4CmpiYWFhYM+/4bBYXNWay+vl5CoZCl6XN/f196enrM+nzjAP4AvjC9BSlCXl4e9+7dO3WjVjweZ2Njg5mZGZ4/f27W3Z8AP5ICd1eRzTqBX8xkymDmHUA2EEbbQ3/V8OoXvagfjpdt8/9X4gbaMRLVQV2WJYAvOUE12s5x1cFdhv1wMnmdNrSjZaoDTKb9xvGBqdP4Fu2QoepAk5W8xyh5nUa046aqA74oS6ANe1vL/xxgEPgnBRI4j83znheejpWP/R+iPRatQD3wCVrtkIpEgZ1j+xWYAv4yavAfJxcQlSHivucAAAAASUVORK5CYII="
+
 
 def packages():
     return ["python3", "python3-tk", "uxplay", "avahi-daemon",
@@ -55,13 +59,10 @@ class Mirror:
         header.pack(fill="x", pady=(0, 14))
         logo = tk.Canvas(header, width=54, height=54, bg=BACKGROUND, highlightthickness=0)
         logo.pack(side="left", padx=(0, 14))
-        scale = 54 / 64
-        for points in (
-            (3, 7, 61, 7, 61, 42, 46.5, 42, 44.2, 39.35, 58.4, 39.35,
-             58.4, 9.6, 5.6, 9.6, 5.6, 39.35, 19.8, 39.35, 17.5, 42, 3, 42),
-            (32, 31.5, 53, 56, 11, 56),
-        ):
-            logo.create_polygon(*(value * scale for value in points), fill=FOREGROUND, outline="")
+        self.logo_image = tk.PhotoImage(data=LOGO_PNG)
+        self.icon_image = tk.PhotoImage(data=ICON_PNG)
+        root.iconphoto(True, self.icon_image)
+        logo.create_image(27, 27, image=self.logo_image)
         titles = tk.Frame(header, bg=BACKGROUND)
         titles.pack(side="left", fill="x", expand=True)
         tk.Label(titles, text="My Mirror", font=("sans-serif", 23, "bold"),

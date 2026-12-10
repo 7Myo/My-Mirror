@@ -1,10 +1,10 @@
-name: Refresh Windows screenshot
+name: Refresh application screenshots
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  capture:
+  windows:
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     steps:
@@ -15,13 +15,44 @@ jobs:
           .\build.ps1
           powershell.exe -NoProfile -STA -File .\scripts\capture-windows.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Capture failed' }
-      - name: Commit refreshed screenshot
-        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-windows
+          path: docs/screenshots/windows-home.png
+          if-no-files-found: error
+  linux:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture real Linux preparation screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb python3-tk python3-pil
+          xvfb-run -a /usr/bin/python3 scripts/capture-linux.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-linux
+          path: docs/screenshots/linux-home.png
+          if-no-files-found: error
+  commit:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: documentation-*
+          merge-multiple: true
+          path: docs/screenshots
+      - name: Commit refreshed screenshots
         run: |
           git config user.name 7myo
           git config user.email myo.dev@proton.me
-          git add docs/screenshots/windows-home.png
+          git add docs/screenshots/*.png
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh Windows screenshot from compiled application"
+            git commit -m "Refresh Windows and Linux screenshots with the new logo"
             git push origin HEAD:main
           fi

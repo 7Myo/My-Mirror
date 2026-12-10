@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none"><title>My Mirror</title><rect width="256" height="256" rx="52" fill="#000"/><g transform="translate(24 24) scale(.8)"><g stroke="#fff" stroke-width="10" stroke-linejoin="round">
+    <path d="M174 192H40a24 24 0 0 1-24-24V76a24 24 0 0 1 24-24h172a24 24 0 0 1 24 24v32"/>
+    <rect x="186" y="124" width="64" height="104" rx="17"/>
+  </g>
+</g></svg>

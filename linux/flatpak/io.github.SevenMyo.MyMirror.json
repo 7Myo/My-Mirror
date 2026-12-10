@@ -132,7 +132,7 @@
         "install -Dm644 my_mirror.py /app/share/my-mirror/my_mirror.py",
         "install -Dm755 my-mirror /app/bin/my-mirror",
         "install -Dm644 io.github.SevenMyo.MyMirror.desktop /app/share/applications/io.github.SevenMyo.MyMirror.desktop",
-        "install -Dm644 logo.svg /app/share/icons/hicolor/scalable/apps/io.github.SevenMyo.MyMirror.svg",
+        "install -Dm644 app-icon.svg /app/share/icons/hicolor/scalable/apps/io.github.SevenMyo.MyMirror.svg",
         "install -Dm644 LICENSE /app/share/licenses/my-mirror/LICENSE",
         "install -Dm644 smoke_test.py /app/share/my-mirror/smoke_test.py"
       ],
@@ -151,7 +151,7 @@
         },
         {
           "type": "file",
-          "path": "../../logo.svg"
+          "path": "../../docs/brand/app-icon.svg"
         },
         {
           "type": "file",
