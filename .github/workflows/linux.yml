@@ -45,7 +45,8 @@ jobs:
       - name: Build Flatpak
         run: dbus-run-session -- sh linux/flatpak/build.sh
       - name: Report bundle size
-        run: stat -c 'Flatpak bundle size (bytes): %s' linux/flatpak/MyMirror-Linux-x86_64.flatpak
+        run: |
+          stat -c 'Flatpak bundle size (bytes): %s' linux/flatpak/MyMirror-Linux-x86_64.flatpak
       - name: Install and check application
         run: |
           flatpak install --user --noninteractive linux/flatpak/MyMirror-Linux-x86_64.flatpak
