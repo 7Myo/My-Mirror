@@ -36,7 +36,8 @@ def install_command():
 
 
 def engine_arguments(code, audio):
-    args = ["uxplay", "-n", NAME, "-nh", "-pin", code, "-p", "7010", "-fps", "60", "-nofreeze"]
+    # Keep the common options supported by Ubuntu 24.04's UxPlay 1.68 too.
+    args = ["uxplay", "-n", NAME, "-nh", "-pin", code, "-p", "7010", "-fps", "60"]
     if not audio:
         args += ["-as", "0"]
     return args

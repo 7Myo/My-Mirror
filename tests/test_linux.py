@@ -61,6 +61,7 @@ class ReceiverRecovery(unittest.TestCase):
         app.action.pack.assert_called_once()
 
     def test_audio_arguments(self):
+        self.assertNotIn('-nofreeze', module.engine_arguments('1234', True))
         self.assertNotIn('-as', module.engine_arguments('1234', True))
         self.assertEqual(module.engine_arguments('1234', False)[-2:], ['-as', '0'])
 

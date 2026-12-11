@@ -11,11 +11,15 @@ if not source.exists():
 module = runpy.run_path(str(source))
 root = module["tk"].Tk()
 app = module["Mirror"](root)
+errors = []
+# Unexpected startup errors must fail unattended tests, not open a modal dialog.
+module['messagebox'].showerror = lambda title, detail, **kwargs: errors.append(detail)
 
 
 def until(predicate, timeout=20):
     deadline = time.monotonic() + timeout
     while not predicate():
+        assert not errors, errors[-1]
         assert time.monotonic() < deadline, 'Timed out waiting for receiver state'
         root.update()
         time.sleep(0.01)
@@ -55,6 +59,7 @@ try:
     until(lambda: app.ready)
     print('Tk GUI, real UxPlay readiness, audio restart, crash recovery and retry OK')
 finally:
+    errors.clear()
     app.close()
     until(lambda: app.closed)
     assert app.process is None
