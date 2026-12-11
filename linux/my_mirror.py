@@ -5,6 +5,7 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 import tkinter as tk
@@ -334,7 +335,13 @@ class Mirror:
 
 
 def main():
-    root = tk.Tk()
+    if sys.argv[1:] == ['--version']:
+        print('My Mirror Linux 1.5.1')
+        return
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        raise SystemExit('Impossible d’ouvrir My Mirror : démarre-le dans une session graphique Linux (X11 ou XWayland).')
     lock_dir = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "my-mirror"
     lock_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (lock_dir / "instance.lock").open("a") as lock:
