@@ -44,9 +44,12 @@ jobs:
           restore-keys: flatpak-${{ runner.os }}-
       - name: Build Flatpak
         run: dbus-run-session -- sh linux/flatpak/build.sh
+      - name: Report bundle size
+        run: stat -c 'Flatpak bundle size (bytes): %s' linux/flatpak/MyMirror-Linux-x86_64.flatpak
       - name: Install and check application
         run: |
           flatpak install --user --noninteractive linux/flatpak/MyMirror-Linux-x86_64.flatpak
+          flatpak run --command=sh io.github.SevenMyo.MyMirror -c 'test ! -d /app/include && test ! -d /app/share/tcl-build'
           dbus-run-session -- xvfb-run -a flatpak run --command=python3 io.github.SevenMyo.MyMirror -c "import tkinter; r=tkinter.Tk(); r.update(); r.destroy(); print('Tk GUI OK')"
           flatpak run --command=uxplay io.github.SevenMyo.MyMirror -h
           dbus-run-session -- xvfb-run -a flatpak run --command=python3 io.github.SevenMyo.MyMirror /app/share/my-mirror/smoke_test.py
