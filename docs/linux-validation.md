@@ -1,6 +1,6 @@
 # Validation des améliorations Linux
 
-Travail du 11 décembre 2026 sur `improve-linux-and-theme-proposals`, à partir de `de49708` (version publiée 1.5.1). Les changements sont proposés dans la [PR #1](https://github.com/7Myo/My-Mirror/pull/1). Aucune nouvelle release n’a été publiée pour ces correctifs.
+Travail du 11 décembre 2026 sur `improve-linux-and-theme-proposals`, à partir de `de49708` (version publiée 1.5.1). Les changements sont proposés dans la [PR #1](https://github.com/7Myo/My-Mirror/pull/1). Le code applicatif et les paquets ont été validés à `df2eee0` ; les changements suivants de ce bilan et du README sont documentaires. Aucune nouvelle release n’a été publiée pour ces correctifs.
 
 ## Résultats vérifiés
 
@@ -15,11 +15,19 @@ Travail du 11 décembre 2026 sur `improve-linux-and-theme-proposals`, à partir 
 | Fermeture de l’accueil et arrêt du moteur | Réussis | Réussis |
 | Rendu GStreamer `videotestsrc → videoconvert → autovideosink` | Réussi | Réussi |
 
-Ces essais ont été exécutés localement dans deux images Docker distinctes, avec un bus D-Bus et Avahi dans chaque conteneur. Le workflow [Check native Linux receivers](https://github.com/7Myo/My-Mirror/actions/runs/48793572474) a aussi réussi sur les deux distributions, y compris le test de réactivité pendant un arrêt forcé.
+Ces essais ont été exécutés localement dans deux images Docker distinctes, avec un bus D-Bus et Avahi dans chaque conteneur. Le workflow [Check native Linux receivers](https://github.com/7Myo/My-Mirror/actions/runs/48794888972) a aussi réussi sur les deux distributions, y compris le test de réactivité pendant un arrêt forcé.
 
-Le workflow [Validate and release](https://github.com/7Myo/My-Mirror/actions/runs/48793572259) a réussi : compilation Go, `go vet`, tests Linux, compilation Windows, installation/désinstallation Windows et capture de son interface. Les sources C# et l’installateur Windows n’ont pas changé.
+Le workflow [Validate and release](https://github.com/7Myo/My-Mirror/actions/runs/48794889004) a réussi : compilation Go, `go vet`, tests Linux, compilation Windows, installation/désinstallation Windows et capture de son interface. Les sources C# et l’installateur Windows n’ont pas changé.
 
 La compilation Go locale avec Go 1.24 a produit un ELF sans CGO de **1 749 176 octets**. L’installation native Python évite ce lanceur Go et ne copie que quatre petits fichiers, environ **18 Kio au total**, hors dépendances et taille des blocs du système de fichiers.
+
+## Flatpak reconstruit et installé
+
+Le workflow [Build Linux Flatpak](https://github.com/7Myo/My-Mirror/actions/runs/48794888971) a réussi sur Ubuntu 24.04 : compilation avec **GNOME 51**, installation du paquet, ouverture de Tk, démarrage d’UxPlay 1.73.7, changement de son, crash forcé, reprise et fermeture. Il vérifie aussi l’absence des en-têtes et des sources de compilation Tcl dans `/app`.
+
+Le bundle pèse **26 668 256 octets (26,7 Mo)**. Celui de la release 1.5.1 pèse **38 285 664 octets (38,3 Mo)** : le nouveau fichier applicatif est environ **30,3 % plus petit**. Cette comparaison porte sur les bundles, pas sur l’installation complète : le runtime GNOME se télécharge séparément et peut être partagé. Le changement de runtime intervient aussi dans la comparaison ; elle n’isole pas le gain du seul nettoyage.
+
+Le paquet de développement est disponible dans les artefacts du workflow. Aucun tag ni téléchargement stable n’a été remplacé. La CI a signalé la fin de support de GNOME 49, ce qui a motivé la migration. Un premier test supposait à tort qu’un SIGKILL produit forcément un journal : il vérifie désormais l’état arrêté et la possibilité de reprendre même si stdout était vide.
 
 ## Mesures de ressources
 
@@ -66,7 +74,7 @@ Le code affiché est temporaire et n’appartient plus à une session active.
 - La recopie depuis un iPhone physique, le son audible, la latence, les performances vidéo soutenues et les reconnexions réseau.
 - Les sessions GNOME/KDE/Cinnamon et Wayland/XWayland, les pilotes Intel/AMD/NVIDIA, les écrans HiDPI et l’accélération vidéo matérielle. Le choix du décodeur reste automatique dans GStreamer.
 - Les installations sur Fedora, Arch, Mint, Pop!_OS, openSUSE et NixOS ; la définition Nix et la cible ARM n’ont pas été construites ici.
-- Le paquet Flatpak nettoyé doit être reconstruit, installé et testé dans son bac à sable avant publication. Le [workflow dédié](https://github.com/7Myo/My-Mirror/actions/workflows/linux.yml) est activé pour les PR ; la taille finale ne peut pas être annoncée avant son résultat.
+- Le Flatpak a été testé automatiquement sur Ubuntu 24.04, pas sur les autres distributions ni sur un poste avec un iPhone réel. Sa publication comme nouvelle version stable reste à faire après ces essais matériels.
 
 ## Reproduction
 

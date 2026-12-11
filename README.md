@@ -82,6 +82,10 @@ Le Flatpak inclut le nouveau logo et les mêmes corrections de l’interface que
 
 Consulte le **[guide Linux](linux/README.md)** pour choisir entre l’installation native, Flatpak et Nix, préparer les autres distributions et configurer le réseau.
 
+## Thèmes proposés
+
+Trois pistes visuelles sont disponibles : **Lin**, crème et terre cuite ; **Sauge**, claire et guidée ; **Encre**, sombre et sobre. Les [comparaisons Windows/Linux et la maquette interactive](docs/design/README.md) réutilisent le logo existant. Elles servent à choisir une direction avant une éventuelle intégration.
+
 ## Compilation et vérifications
 
 Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :

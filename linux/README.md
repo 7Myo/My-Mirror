@@ -102,7 +102,7 @@ Pour mettre à jour avec un nouveau fichier publié, relance `flatpak install --
 flatpak uninstall --user io.github.SevenMyo.MyMirror
 ```
 
-La construction de développement enlève les en-têtes, bibliothèques statiques, manuels et sources Tcl utilisés pendant la compilation. Elle conserve les bibliothèques partagées, ressources Tk et codecs. L’économie exacte doit être mesurée sur le paquet reconstruit, pas déduite de la taille du manifeste.
+La construction de développement utilise GNOME 51 et enlève les en-têtes, bibliothèques statiques, manuels et sources Tcl utilisés pendant la compilation. Elle conserve les bibliothèques partagées, ressources Tk et codecs. Le paquet reconstruit et testé en CI pèse **26,7 Mo**, contre 38,3 Mo pour celui de la release 1.5.1, hors runtime partagé. Il est disponible dans les [artefacts de validation](https://github.com/7Myo/My-Mirror/actions/runs/48794888971), sans remplacer le téléchargement stable. Le [rapport](../docs/linux-validation.md#flatpak-reconstruit-et-installé) détaille les mesures et leurs limites.
 
 Pour construire : `sh linux/flatpak/build.sh`, avec Flatpak Builder et Flathub disponibles sur Linux x86_64. Le workflow [Build Linux Flatpak](../.github/workflows/linux.yml) construit, installe et lance le moteur dans le bac à sable sur les pull requests concernées.
 
