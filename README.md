@@ -84,7 +84,7 @@ Consulte le **[guide Linux](linux/README.md)** pour choisir entre l’installati
 
 ## Thèmes proposés
 
-Trois pistes visuelles sont disponibles : **Lin**, crème et terre cuite ; **Sauge**, claire et guidée ; **Encre**, sombre et sobre. Les [comparaisons Windows/Linux et la maquette interactive](docs/design/README.md) réutilisent le logo existant. Elles servent à choisir une direction avant une éventuelle intégration.
+Les pistes **Lin**, **Sauge** et **Encre** ont été étudiées ; l’interface actuelle est conservée. Les [comparaisons Windows/Linux et la maquette interactive](docs/design/README.md) restent disponibles comme étude visuelle et réutilisent le logo existant.
 
 ## Compilation et vérifications
 

@@ -1,6 +1,6 @@
 # Validation des améliorations Linux
 
-Travail du 11 décembre 2026 sur `improve-linux-and-theme-proposals`, à partir de `de49708` (version publiée 1.5.1). Les changements sont proposés dans la [PR #1](https://github.com/7Myo/My-Mirror/pull/1). Le code applicatif et les paquets ont été validés à `df2eee0` ; les changements suivants de ce bilan et du README sont documentaires. Aucune nouvelle release n’a été publiée pour ces correctifs.
+Travail du 11 décembre 2026, à partir de `de49708` (version publiée 1.5.1), désormais intégré directement à `main`. Les 12 commits ont été réattribués à `7myo <myo.dev@proton.me>` en conservant exactement leurs fichiers, messages et dates. Le code applicatif et les paquets avaient été validés à `df2eee0` avant cette correction d’identité ; les changements suivants de ce bilan et du README sont documentaires. L’historique est disponible dans les [commits de main](https://github.com/7Myo/My-Mirror/commits/main). Aucune nouvelle release n’a été publiée pour ces correctifs.
 
 ## Résultats vérifiés
 

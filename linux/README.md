@@ -11,7 +11,7 @@ My Mirror utilise UxPlay pour recevoir AirPlay, avec une petite interface Python
 | NixOS | Paquet Nix | Dépendances gérées par Nix. |
 | Exécutable direct | Lanceur Go | Environ 1,7 Mio, avec Python/Tkinter et UxPlay du système. |
 
-**Les corrections décrites ici sont sur la branche de développement, pas encore dans les téléchargements 1.5.1.** Les [releases publiées](https://github.com/7Myo/My-Mirror/releases/latest) restent disponibles. Ne réinstalle pas un ancien binaire en pensant recevoir les nouveaux correctifs.
+**Les corrections décrites ici sont intégrées à `main`, pas encore dans les téléchargements 1.5.1.** Les [releases publiées](https://github.com/7Myo/My-Mirror/releases/latest) restent disponibles. Ne réinstalle pas un ancien binaire en pensant recevoir les nouveaux correctifs.
 
 ## Installation native légère — Debian et Ubuntu
 
@@ -28,7 +28,7 @@ sudo systemctl enable --now avahi-daemon
 Depuis le dépôt contenant les correctifs :
 
 ```sh
-git clone --branch improve-linux-and-theme-proposals https://github.com/7Myo/My-Mirror.git
+git clone --branch main https://github.com/7Myo/My-Mirror.git
 cd My-Mirror
 python3 linux/install.py
 ```

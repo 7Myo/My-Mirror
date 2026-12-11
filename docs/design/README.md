@@ -2,6 +2,8 @@
 
 Ces fichiers sont des **maquettes de conception**, sans connexion AirPlay. L’interface de production n’est pas remplacée. Le logo Écrans existant est conservé dans les trois propositions.
 
+**Décision : conserver l’interface actuelle.** Aucun de ces thèmes n’est retenu pour l’application ; ces fichiers restent une étude visuelle.
+
 Ouvre [themes.html](themes.html) dans un navigateur. Les boutons Windows/Linux changent le cadre illustratif de la fenêtre ; le sélecteur d’état présente un récepteur prêt, une recopie en cours ou une connexion interrompue. Le bouton de son et la copie du code servent uniquement à essayer les composants de la maquette.
 
 ## Comparaison Linux
@@ -20,7 +22,7 @@ Les cadres sont des illustrations, pas des captures de bureaux Windows/GNOME. So
 | **Sauge** | Calme et accompagnée | Brume `#F9FCF8`, vert doux `#DDE6DE`, forêt `#38664B` | En-tête centré, chiffres séparés et étapes de connexion visibles. |
 | **Encre** | Sobre pour les bureaux sombres | Ardoise `#1D2527`, texte `#EDF1E9`, code tilleul `#DFEBCB` | Hiérarchie verticale, état écrit, grand code clair et commandes regroupées. |
 
-Je recommande **Lin**, avec **Encre** comme option sombre. Sauge convient si le guidage de la première connexion est prioritaire. Le choix reste ouvert : les trois pistes peuvent encore être ajustées avant toute intégration.
+Lin et son pendant sombre Encre étaient les pistes recommandées ; Sauge privilégiait le guidage de la première connexion. L’interface actuelle a finalement été conservée.
 
 ## Contrainte de légèreté
 
