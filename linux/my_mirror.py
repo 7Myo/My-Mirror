@@ -40,6 +40,22 @@ def engine_arguments(code, audio):
     return args
 
 
+def terminate_receiver(process):
+    """Only called by a worker (or after the Tk event loop has ended)."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=2)
+
+
 class Mirror:
     def __init__(self, root):
         self.root = root
@@ -48,6 +64,8 @@ class Mirror:
         self.closed = False
         self.preparing = False
         self.result = None
+        self.stopping = self.closing = self.restart_pending = False
+        self.stop_result = None
         root.title("My Mirror")
         root.configure(bg=BACKGROUND, padx=24, pady=20)
         root.resizable(False, False)
@@ -99,7 +117,7 @@ class Mirror:
         label.pack(fill="x", pady=4)
 
     def start(self):
-        if self.preparing or self.process is not None:
+        if self.preparing or self.stopping or self.closing or self.process is not None:
             return
         self.action.pack(anchor="w", pady=8)
         self.code_value.set("—")
@@ -124,11 +142,11 @@ class Mirror:
         self.action.pack_forget()
 
     def restart(self):
-        try:
-            self.stop()
-            self.start()
-        except (OSError, subprocess.TimeoutExpired) as error:
-            self.status.config(text=str(error))
+        if self.preparing or self.stopping or self.closing:
+            return
+        self.restart_pending = True
+        self.status.config(text="Redémarrage du récepteur…")
+        self.stop()
 
     def prepare(self):
         if self.preparing:
@@ -173,6 +191,17 @@ class Mirror:
     def poll(self):
         if self.closed:
             return
+        if self.stop_result is not None:
+            error, self.stop_result = self.stop_result, None
+            self.stopping = False
+            self.audio_button.config(state="normal")
+            if error:
+                self.closing = self.restart_pending = False
+                self.status.config(text=error)
+            else:
+                self.finish_stop()
+                if self.closed:
+                    return
         if self.result is not None:
             error, self.result = self.result, None
             self.preparing = False
@@ -182,44 +211,61 @@ class Mirror:
                 self.status.config(text=error)
             else:
                 self.start()
-        if self.process is not None and self.process.poll() is not None:
+        if not self.stopping and self.process is not None and self.process.poll() is not None:
             self.log.seek(0, os.SEEK_END)
             self.log.seek(max(0, self.log.tell() - 8192))
             detail = self.log.read(8192).decode("utf-8", errors="replace")
-            self.stop()
+            self.release_receiver()
             self.status.config(text="Le moteur AirPlay s’est arrêté. Vérifie Avahi et les autres récepteurs.")
             self.action.pack(anchor="w", pady=8)
             if detail:
                 messagebox.showerror("My Mirror", detail[-3000:], parent=self.root)
-        self.root.after(400, self.poll)
+        self.root.after(50 if self.stopping else 400, self.poll)
 
     def stop(self):
-        if self.process is not None:
-            if self.process.poll() is None:
-                try:
-                    os.killpg(self.process.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-                try:
-                    self.process.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    try:
-                        os.killpg(self.process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    self.process.wait(timeout=2)
-            self.process = None
+        if self.stopping:
+            return
+        self.code_value.set("—")
+        if self.process is None:
+            self.finish_stop()
+            return
+        self.stopping = True
+        self.audio_button.config(state="disabled")
+        self.action.pack_forget()
+        threading.Thread(target=self.stop_worker, args=(self.process,), daemon=True).start()
+
+    def stop_worker(self, process):
+        try:
+            terminate_receiver(process)
+            self.stop_result = ""
+        except (OSError, subprocess.TimeoutExpired) as error:
+            self.stop_result = "Arrêt du moteur impossible : " + str(error)
+
+    def release_receiver(self):
+        self.process = None
         if self.log is not None:
             self.log.close()
             self.log = None
         self.code_value.set("—")
 
+    def finish_stop(self):
+        self.release_receiver()
+        if self.closing:
+            self.closed = True
+            self.root.destroy()
+        elif self.restart_pending:
+            self.restart_pending = False
+            self.start()
+        else:
+            self.action.pack(anchor="w", pady=8)
+
     def close(self):
         if self.preparing:
             return
+        self.closing = True
+        self.restart_pending = False
+        self.status.config(text="Fermeture du récepteur…")
         self.stop()
-        self.closed = True
-        self.root.destroy()
 
 
 def main():
@@ -238,7 +284,9 @@ def main():
             root.mainloop()
         finally:
             if not mirror.closed:
-                mirror.stop()
+                if mirror.process is not None:
+                    terminate_receiver(mirror.process)
+                mirror.release_receiver()
 
 
 if __name__ == "__main__":
