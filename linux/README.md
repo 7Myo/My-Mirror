@@ -1,88 +1,125 @@
 # My Mirror pour Linux
 
-Le format de distribution principal est **Flatpak**, commun à Ubuntu, Debian, Arch et NixOS. L’interface est blanche, le nom est fixé à **My-Mirror** et le son est activé par défaut. Le tutoriel utilisateur complet est dans le [README principal](../README.md#linux).
+My Mirror utilise UxPlay pour recevoir AirPlay, avec une petite interface Python/Tkinter. Le nom du récepteur est **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée. Fermer l’accueil arrête le moteur.
 
-## Flatpak
+## Quel format choisir ?
 
-Télécharge [MyMirror-Linux-x86_64.flatpak 1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak).
+| Besoin | Format conseillé | Espace occupé |
+| --- | --- | --- |
+| Installation légère sur Debian/Ubuntu, Python déjà présent | Installation native ci-dessous | Environ 18 Kio de fichiers My Mirror, plus les dépendances système manquantes. |
+| Installation commune aux distributions, sans gérer Python et les codecs | Flatpak | Plus volumineux au premier téléchargement ; son runtime peut être partagé avec d’autres applications. |
+| NixOS | Paquet Nix | Dépendances gérées par Nix. |
+| Exécutable direct | Lanceur Go | Environ 1,7 Mio, avec Python/Tkinter et UxPlay du système. |
 
-Prépare Flatpak et la découverte réseau sur l’hôte. Sur Ubuntu ou Debian :
+**Les corrections décrites ici sont sur la branche de développement, pas encore dans les téléchargements 1.5.1.** Les [releases publiées](https://github.com/7Myo/My-Mirror/releases/latest) restent disponibles. Ne réinstalle pas un ancien binaire en pensant recevoir les nouveaux correctifs.
+
+## Installation native légère — Debian et Ubuntu
+
+Sur Debian 13 et Ubuntu 24.04, installe les dépendances depuis les dépôts de ta distribution :
 
 ```sh
 sudo apt update
-sudo apt install flatpak avahi-daemon
+sudo apt install --no-install-recommends git python3 python3-tk uxplay avahi-daemon \
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl gstreamer1.0-x
 sudo systemctl enable --now avahi-daemon
 ```
 
-Sur Arch :
+Depuis le dépôt contenant les correctifs :
 
 ```sh
+git clone --branch improve-linux-and-theme-proposals https://github.com/7Myo/My-Mirror.git
+cd My-Mirror
+python3 linux/install.py
+```
+
+Ouvre **My Mirror** depuis le menu des applications. Tu peux aussi exécuter `~/.local/bin/my-mirror`, même si ce dossier n’est pas dans ton PATH. L’installation de l’application ne demande pas les droits administrateur.
+
+Le script copie uniquement l’interface, le logo et les fichiers de lancement. Il réutilise Python/Tkinter et UxPlay, sans environnement Python privé, navigateur embarqué ou nouvelle bibliothèque graphique. Les données vont dans `$XDG_DATA_HOME` (par défaut `~/.local/share`) et le lanceur dans `~/.local/bin`.
+
+Pour mettre à jour : quitte My Mirror, actualise le dépôt avec `git pull --ff-only`, puis relance `python3 linux/install.py`.
+
+Pour désinstaller, depuis le dépôt :
+
+```sh
+python3 linux/install.py --uninstall
+```
+
+Les fichiers propres à l’application sont supprimés. Les dépendances partagées, les fichiers ajoutés par l’utilisateur et les données de Flatpak restent en place. `--prefix /chemin/absolu` permet une installation dans un autre dossier ; utilise le même argument à la désinstallation.
+
+Pour essayer sans installer : `python3 linux/my_mirror.py`. Les raccourcis **Alt+C** (code) et **Alt+S** (son) sont disponibles. Changer le son redémarre AirPlay : reconnecte l’iPhone avec le nouveau code.
+
+## Distributions et sessions graphiques
+
+| Distribution | Chemin proposé | Validation de cette branche |
+| --- | --- | --- |
+| Debian 13 | Natif ou Flatpak | Natif testé dans Docker avec Xvfb et UxPlay des dépôts. |
+| Ubuntu 24.04 LTS | Natif ou Flatpak | Même test réel ; démarrage corrigé avec UxPlay 1.68. |
+| Linux Mint 22, Pop!_OS sur base Ubuntu 24.04 | Natif avec les paquets disponibles, sinon Flatpak | Non testés ici. Une base commune ne garantit pas le fonctionnement du bureau. |
+| Autres Ubuntu LTS et Debian | Flatpak, ou paquets système si disponibles | Non testés ici ; les versions d’UxPlay et des codecs varient. |
+| Fedora | Flatpak + Avahi sur l’hôte | Non testé ici ; évite d’imposer des dépôts de codecs tiers pour le lanceur natif. |
+| openSUSE | Flatpak + Avahi sur l’hôte | Non testé ici. |
+| Arch et dérivées | Flatpak, ou UxPlay depuis l’AUR | Non testés ici. |
+| NixOS | Paquet Nix + service Avahi | Définition existante, construction non testée ici. |
+
+Tk 8.6 utilise X11. Sous Wayland, **XWayland doit être disponible pour l’accueil**, même si GStreamer peut afficher la vidéo via Wayland. Les tests Xvfb ne valident pas GNOME, KDE, Cinnamon, les pilotes GPU, les écrans HiDPI ou les sessions Wayland physiques.
+
+## Flatpak
+
+Le [paquet 1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak) inclut Python, Tcl/Tk, UxPlay et les bibliothèques nécessaires. Il conserve le comportement de la version publiée ; les corrections de cette branche nécessitent une nouvelle construction.
+
+Prépare Flatpak et Avahi sur l’hôte :
+
+```sh
+# Debian / Ubuntu / distributions compatibles apt
+sudo apt install flatpak avahi-daemon
+sudo systemctl enable --now avahi-daemon
+
+# Fedora
+sudo dnf install flatpak avahi
+sudo systemctl enable --now avahi-daemon
+
+# openSUSE
+sudo zypper install flatpak avahi
+sudo systemctl enable --now avahi-daemon
+
+# Arch
 sudo pacman -Syu flatpak avahi
 sudo systemctl enable --now avahi-daemon
 ```
 
-Sur NixOS, active `services.flatpak.enable = true;` ainsi qu’Avahi et les ports décrits dans la section [Nix et NixOS](#nix-et-nixos), puis applique ta configuration.
-
-Ajoute Flathub pour les composants nécessaires, puis installe le paquet depuis le dossier du téléchargement :
+Exécute uniquement le groupe de commandes de ta distribution. Si Flatpak est déjà installé, conserve son installation existante.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-```
-
-```sh
 flatpak install --user ./MyMirror-Linux-x86_64.flatpak
 flatpak run io.github.SevenMyo.MyMirror
 ```
 
-Le manifeste inclut Python, Tcl/Tk, UxPlay et les bibliothèques de découverte. L’application utilise le réseau local, le serveur graphique, la sortie audio et l’accélération graphique. Le service Avahi du système hôte doit fonctionner et le pare-feu doit laisser passer mDNS (UDP 5353) et AirPlay (TCP/UDP 7010 à 7012).
-
-Pour mettre à jour une ancienne installation, télécharge le nouveau paquet puis relance `flatpak install --user ./MyMirror-Linux-x86_64.flatpak`. Pour désinstaller :
+Pour mettre à jour avec un nouveau fichier publié, relance `flatpak install --user ./MyMirror-Linux-x86_64.flatpak`. Pour désinstaller :
 
 ```sh
 flatpak uninstall --user io.github.SevenMyo.MyMirror
 ```
 
-Pour construire le paquet, utilise un poste Linux x86_64 avec Flatpak Builder et le dépôt Flathub configuré, puis exécute `sh linux/flatpak/build.sh`. La construction et l’installation du paquet ont été validées sur Ubuntu dans GitHub Actions.
+La construction de développement enlève les en-têtes, bibliothèques statiques, manuels et sources Tcl utilisés pendant la compilation. Elle conserve les bibliothèques partagées, ressources Tk et codecs. L’économie exacte doit être mesurée sur le paquet reconstruit, pas déduite de la taille du manifeste.
 
-## Exécutable direct (option secondaire)
+Pour construire : `sh linux/flatpak/build.sh`, avec Flatpak Builder et Flathub disponibles sur Linux x86_64. Le workflow [Build Linux Flatpak](../.github/workflows/linux.yml) construit, installe et lance le moteur dans le bac à sable sur les pull requests concernées.
 
-Le lanceur direct [1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64) conserve les corrections de reprise introduites en 1.4.1 : il corrige la reprise après un échec de démarrage et affiche la fin du journal du moteur. Le Flatpak 1.5.1 inclut les mêmes corrections et le nouveau logo.
-
-`MyMirror-Linux-x86_64` est un fichier ELF compilé dans GitHub Actions. Il utilise Python, Tkinter et UxPlay du système. Les étapes ci-dessous concernent ce mode et le lancement du code source.
-
-## Ubuntu et Debian
-
-Installe Python et Tkinter une fois si nécessaire.
+## Arch en natif
 
 ```sh
-sudo apt install python3 python3-tk
-chmod +x MyMirror-Linux-x86_64
-./MyMirror-Linux-x86_64
+sudo pacman -Syu --needed python tk avahi gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav
 ```
 
-Le bouton **Préparer AirPlay** peut ensuite installer UxPlay, Avahi et les plugins GStreamer via apt, avec une autorisation administrateur. Le gestionnaire de paquets utilise les dépôts déjà configurés sur le PC.
-
-## Arch Linux
-
-UxPlay est disponible dans l’AUR. Installe-le avec la méthode AUR de ton choix après avoir consulté son paquet.
-
-```sh
-sudo pacman -S --needed python tk avahi gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav
-paru -S uxplay
-sudo systemctl enable --now avahi-daemon
-chmod +x MyMirror-Linux-x86_64
-./MyMirror-Linux-x86_64
-```
-
-La commande `paru` suppose que cet assistant AUR est déjà installé. Le lanceur ne l’installe pas. Un `pacman -S uxplay` ne suffit pas puisque UxPlay n’est pas dans les dépôts officiels consultés.
+Installe ensuite UxPlay depuis l’AUR avec ta méthode habituelle, après lecture du paquet ; le lanceur n’installe pas d’assistant AUR. Active `avahi-daemon`, puis exécute `python3 linux/install.py` depuis le dépôt.
 
 ## Nix et NixOS
 
-Depuis le dépôt, lance `nix run .` ou construis le paquet avec `nix build .`. Le paquet déclare Python, Tkinter et UxPlay et ajoute une entrée dans le menu des applications s’il est installé dans le profil.
-
-Sur NixOS, active le service réseau et les ports AirPlay dans ta configuration système.
+Depuis le dépôt, `nix run .` lance l’application et `nix build .` construit le paquet. Les cibles déclarées sont x86_64 et aarch64. Sur NixOS :
 
 ```nix
+services.flatpak.enable = true; # seulement si tu choisis Flatpak
 services.avahi = {
   enable = true;
   publish.enable = true;
@@ -93,20 +130,40 @@ networking.firewall.allowedTCPPorts = [ 7010 7011 7012 ];
 networking.firewall.allowedUDPPorts = [ 7010 7011 7012 ];
 ```
 
-Applique ensuite ta configuration avec `sudo nixos-rebuild switch`. Le paquet est défini pour x86_64 et aarch64. Le fichier Linux de la release est destiné aux PC x86_64.
+Applique ensuite la configuration avec `sudo nixos-rebuild switch`.
 
-## Compilation du fichier Linux
+## Réseau et dépannage
 
-Depuis le dossier `linux`, avec Go 1.24 ou plus récent.
+L’iPhone et le PC doivent partager le même réseau local. Le pare-feu doit permettre mDNS (**UDP 5353**) et AirPlay (**TCP/UDP 7010–7012**) sur le réseau de confiance. Ne désactive pas le pare-feu globalement. Les réseaux invités, l’isolation Wi-Fi et certains VPN peuvent empêcher la découverte.
+
+| Symptôme | Vérification |
+| --- | --- |
+| Impossible d’ouvrir l’interface | Lance depuis une session graphique ; installe Tkinter et XWayland si nécessaire. |
+| Le moteur s’arrête au démarrage | Le message affiche la fin du journal. Vérifie Avahi, les plugins GStreamer et les autres récepteurs utilisant les ports. |
+| Aucun port AirPlay ne répond | My Mirror attend au maximum 15 s, puis arrête le moteur et propose de réessayer. Vérifie le service Avahi et les ports. |
+| Le bouton de préparation ne peut pas installer les dépendances | Utilise les commandes de ta distribution ci-dessus. L’installation intégrée nécessite apt et un agent Polkit (`pkexec`). |
+| Le code change après le changement de son | C’est un redémarrage du récepteur ; reconnecte l’iPhone. |
+| Un récepteur refuse de s’arrêter | L’interface continue à répondre ; le moteur reçoit SIGTERM, puis SIGKILL après 2 s si nécessaire. |
+
+Les journaux du moteur sont drainés en continu et limités à **8 Kio en mémoire**. Aucun journal moteur ne grossit sur disque. Un récepteur prêt est surveillé une fois par seconde ; la vérification de ses sockets s’arrête après confirmation du démarrage. La sélection du décodeur vidéo reste automatique dans GStreamer pour bénéficier du matériel disponible.
+
+## Compilation et tests
+
+Le binaire direct est facultatif. Avec Go 1.24 ou plus récent :
 
 ```sh
+cd linux
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o MyMirror-Linux-x86_64 .
+./MyMirror-Linux-x86_64 --version
 ```
 
-Sous Windows, utilise `linux/build.ps1` avec Go disponible dans le PATH. Le fichier produit est un exécutable ELF x86_64 qui lance l’interface Python embarquée. Python, Tkinter et le moteur UxPlay restent des dépendances système.
+Il inclut le script, mais utilise Python/Tkinter et UxPlay du système. `linux/build.ps1` permet aussi de le produire depuis Windows.
 
-## État de validation
+```sh
+python3 -m unittest discover -s tests -v
+# Avec UxPlay, Avahi et un affichage X11 de test disponibles :
+xvfb-run -a python3 linux/flatpak/smoke_test.py
+xvfb-run -a python3 scripts/check-linux-responsiveness.py
+```
 
-Le paquet Flatpak a été construit et installé sur un serveur Ubuntu. L’ouverture graphique, le démarrage d’UxPlay et le choix des arguments audio ont passé les tests. La recopie depuis un iPhone, les essais sur Debian/Arch/NixOS et la construction Nix restent à vérifier. L’exécutable ELF direct est une alternative compilée dans GitHub Actions, avec des dépendances système.
-
-UxPlay ouvre sa propre fenêtre vidéo. L’accueil reste ouvert pour le code et le choix du son. Fermer l’accueil coupe la réception et ferme le moteur. La mise à jour automatique de la version Windows est propre à Windows à ce stade.
+Les tests automatisés couvrent installation/réinstallation/désinstallation, chemins contenant des espaces, isolation des sockets du récepteur, limites des journaux, reprise après crash, audio et arrêt forcé sans bloquer Tk. Le [rapport de validation](../docs/linux-validation.md) contient les mesures et les limites, ainsi que les captures réelles.

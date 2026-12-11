@@ -69,6 +69,8 @@ My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **
 
 ## Linux
 
+Les améliorations de développement ajoutent une **installation native légère**, corrigent le démarrage avec UxPlay 1.68 sur Ubuntu 24.04 et gardent l’interface réactive pendant l’arrêt du moteur. Les tests avec le vrai moteur passent sur **Debian 13 et Ubuntu 24.04** sous Docker/Xvfb. Consulte le [guide d’installation](linux/README.md) et le [rapport de validation](docs/linux-validation.md) pour les commandes, les mesures et les limites. Ces correctifs ne sont pas encore dans les téléchargements 1.5.1 ci-dessous.
+
 Deux formats sont disponibles dans la même release **1.5.1** :
 
 | Format | Version | Prérequis |
@@ -78,7 +80,7 @@ Deux formats sont disponibles dans la même release **1.5.1** :
 
 Le Flatpak inclut le nouveau logo et les mêmes corrections de l’interface que le lanceur direct. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
 
-Consulte le **[guide Linux](linux/README.md)** pour l’installation sur Ubuntu, Debian, Arch et NixOS, les commandes Flatpak et les règles réseau.
+Consulte le **[guide Linux](linux/README.md)** pour choisir entre l’installation native, Flatpak et Nix, préparer les autres distributions et configurer le réseau.
 
 ## Compilation et vérifications
 
@@ -96,7 +98,7 @@ Pour produire l’installateur, installe [Inno Setup 6](https://jrsoftware.org/i
 python3 -m unittest discover -s tests -v
 ```
 
-Ces vérifications ne remplacent pas un essai de recopie depuis un iPhone réel. L’indexation par la recherche Windows et la réception vidéo/audio doivent encore être vérifiées sur le matériel concerné. Le Flatpak a été testé automatiquement sur Ubuntu ; les essais sur Debian, Arch et NixOS restent à faire.
+Ces vérifications ne remplacent pas un essai de recopie depuis un iPhone réel. L’indexation par la recherche Windows et la réception vidéo/audio doivent encore être vérifiées sur le matériel concerné. Les tests natifs Debian/Ubuntu de la branche sont décrits dans le [rapport Linux](docs/linux-validation.md) ; les autres distributions et bureaux physiques restent à tester.
 
 ## Fonctionnement et licences
 
