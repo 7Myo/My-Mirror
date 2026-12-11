@@ -1,11 +1,12 @@
 import fcntl
+from collections import deque
 import os
 import secrets
 import shutil
 import signal
 import subprocess
-import tempfile
 import threading
+import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
@@ -56,6 +57,56 @@ def terminate_receiver(process):
         process.wait(timeout=2)
 
 
+def receiver_listening(process):
+    """Check the child's own RTSP socket, without connecting to another receiver."""
+    try:
+        sockets = set()
+        for fd in (Path('/proc') / str(process.pid) / 'fd').iterdir():
+            try:
+                target = os.readlink(fd)
+            except OSError:
+                continue  # UxPlay can close a descriptor while we inspect it.
+            if target.startswith('socket:['):
+                sockets.add(target[8:-1])
+        for family in ('tcp', 'tcp6'):
+            table = Path('/proc') / str(process.pid) / 'net' / family
+            if not table.exists():
+                continue
+            for row in table.read_text().splitlines()[1:]:
+                fields = row.split()
+                if (len(fields) > 9 and fields[3] == '0A'
+                        and fields[1].endswith(':1B63') and fields[9] in sockets):  # 7011
+                    return True
+    except OSError:
+        pass
+    return False
+
+
+class LogTail:
+    """Drain the engine pipe continuously; retain at most 8 KiB in memory."""
+    def __init__(self, stream):
+        self.chunks = deque(maxlen=2)
+        self.lock = threading.Lock()
+        self.thread = threading.Thread(target=self.read, args=(stream,), daemon=True)
+        self.thread.start()
+
+    def read(self, stream):
+        try:
+            with stream:
+                while True:
+                    chunk = stream.read1(4096)
+                    if not chunk:
+                        return
+                    with self.lock:
+                        self.chunks.append(chunk)
+        except OSError:
+            pass  # The receiver may close its pipe during shutdown.
+
+    def tail(self):
+        with self.lock:
+            return b''.join(self.chunks).decode('utf-8', errors='replace')
+
+
 class Mirror:
     def __init__(self, root):
         self.root = root
@@ -66,6 +117,9 @@ class Mirror:
         self.result = None
         self.stopping = self.closing = self.restart_pending = False
         self.stop_result = None
+        self.ready = False
+        self.started_at = 0
+        self.exited_at = None
         root.title("My Mirror")
         root.configure(bg=BACKGROUND, padx=24, pady=20)
         root.resizable(False, False)
@@ -127,18 +181,19 @@ class Mirror:
             return
         self.action.config(text="Réessayer", command=self.start)
         code = str(1000 + secrets.randbelow(9000))
-        self.log = tempfile.TemporaryFile(mode="w+b")
         try:
             self.process = subprocess.Popen(
                 engine_arguments(code, self.audio.get()), start_new_session=True,
-                stdout=self.log, stderr=subprocess.STDOUT)
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         except OSError as error:
-            self.log.close()
-            self.log = None
             self.status.config(text=str(error))
             return
+        self.log = LogTail(self.process.stdout)
+        self.ready = False
+        self.started_at = time.monotonic()
+        self.exited_at = None
         self.code_value.set(code)
-        self.status.config(text="Récepteur démarré.")
+        self.status.config(text="Démarrage du récepteur…")
         self.action.pack_forget()
 
     def restart(self):
@@ -212,15 +267,26 @@ class Mirror:
             else:
                 self.start()
         if not self.stopping and self.process is not None and self.process.poll() is not None:
-            self.log.seek(0, os.SEEK_END)
-            self.log.seek(max(0, self.log.tell() - 8192))
-            detail = self.log.read(8192).decode("utf-8", errors="replace")
-            self.release_receiver()
+            # The reader may still be draining the final error after process exit.
+            if self.exited_at is None:
+                self.exited_at = time.monotonic()
+            if self.log.thread.is_alive() and time.monotonic() - self.exited_at < 1:
+                self.root.after(50, self.poll)
+                return
+            detail = self.log.tail()
+            self.stop()
             self.status.config(text="Le moteur AirPlay s’est arrêté. Vérifie Avahi et les autres récepteurs.")
-            self.action.pack(anchor="w", pady=8)
             if detail:
                 messagebox.showerror("My Mirror", detail[-3000:], parent=self.root)
-        self.root.after(50 if self.stopping else 400, self.poll)
+        elif not self.stopping and self.process is not None and not self.ready:
+            if receiver_listening(self.process):
+                self.ready = True
+                self.status.config(text="Prêt à se connecter")
+            elif time.monotonic() - self.started_at >= 15:
+                self.stop()
+                self.status.config(text="Aucun port AirPlay ne répond. Vérifie Avahi puis réessaie.")
+        delay = 50 if self.stopping else 200 if self.process is not None and not self.ready else 1000
+        self.root.after(delay, self.poll)
 
     def stop(self):
         if self.stopping:
@@ -243,9 +309,8 @@ class Mirror:
 
     def release_receiver(self):
         self.process = None
-        if self.log is not None:
-            self.log.close()
-            self.log = None
+        self.log = None
+        self.ready = False
         self.code_value.set("—")
 
     def finish_stop(self):

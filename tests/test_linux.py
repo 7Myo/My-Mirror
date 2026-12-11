@@ -1,6 +1,9 @@
 import importlib.util
-import io
+import os
 from pathlib import Path
+import socket
+import subprocess
+import sys
 import unittest
 from unittest.mock import Mock, patch
 
@@ -15,6 +18,9 @@ class ReceiverRecovery(unittest.TestCase):
         app.preparing = app.closed = False
         app.stopping = app.closing = app.restart_pending = False
         app.stop_result = None
+        app.ready = True
+        app.started_at = 0
+        app.exited_at = None
         app.process = app.log = app.result = None
         for name in ('root', 'action', 'status', 'code_value', 'audio', 'audio_button'):
             setattr(app, name, Mock())
@@ -42,8 +48,12 @@ class ReceiverRecovery(unittest.TestCase):
         app = self.app()
         app.process = Mock()
         app.process.poll.return_value = 1
-        app.log = io.BytesIO(b'x' * 10000 + b'final diagnostic')
-        with patch.object(module.messagebox, 'showerror') as error:
+        app.log = Mock()
+        app.log.thread.is_alive.return_value = False
+        app.log.tail.return_value = 'x' * 10000 + 'final diagnostic'
+        with patch.object(module.messagebox, 'showerror') as error, patch.object(module.threading, 'Thread'):
+            app.poll()
+            app.stop_result = ''
             app.poll()
         self.assertTrue(error.call_args.args[1].endswith('final diagnostic'))
         self.assertIsNone(app.process)
@@ -105,6 +115,55 @@ class ReceiverRecovery(unittest.TestCase):
             unittest.mock.call(12345, module.signal.SIGTERM),
             unittest.mock.call(12345, module.signal.SIGKILL)])
         self.assertEqual(process.wait.call_count, 2)
+
+    def test_startup_timeout_stops_without_announcing_ready(self):
+        app = self.app()
+        app.ready = False
+        app.process = Mock()
+        app.process.poll.return_value = None
+        with patch.object(module, 'receiver_listening', return_value=False), patch.object(app, 'stop') as stop:
+            app.poll()
+        stop.assert_called_once()
+        app.status.config.assert_called_with(text='Aucun port AirPlay ne répond. Vérifie Avahi puis réessaie.')
+
+    def test_ready_status_requires_receiver_socket(self):
+        app = self.app()
+        app.ready = False
+        app.process = Mock()
+        app.process.poll.return_value = None
+        with patch.object(module, 'receiver_listening', return_value=True):
+            app.poll()
+        self.assertTrue(app.ready)
+        app.status.config.assert_called_with(text='Prêt à se connecter')
+
+
+class RealProcessChecks(unittest.TestCase):
+    def test_log_is_drained_and_bounded(self):
+        with subprocess.Popen([sys.executable, '-c',
+                "import sys; sys.stdout.buffer.write(b'x' * 1000000 + b'final diagnostic')"],
+                stdout=subprocess.PIPE) as process:
+            log = module.LogTail(process.stdout)
+            process.wait(timeout=5)
+            log.thread.join(timeout=2)
+            self.assertFalse(log.thread.is_alive())
+            self.assertLessEqual(len(log.tail()), 8192)
+            self.assertTrue(log.tail().endswith('final diagnostic'))
+
+    def test_readiness_belongs_to_child_not_another_receiver(self):
+        with socket.socket() as occupied:
+            try:
+                occupied.bind(('127.0.0.1', 7011))
+            except OSError:
+                self.skipTest('Port 7011 already used in this environment')
+            occupied.listen()
+            # A different process must not be reported ready because our port is open.
+            with subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(10)']) as child:
+                try:
+                    self.assertFalse(module.receiver_listening(child))
+                    self.assertTrue(module.receiver_listening(Mock(pid=os.getpid())))
+                finally:
+                    child.terminate()
+                    child.wait(timeout=2)
 
 
 if __name__ == '__main__':
