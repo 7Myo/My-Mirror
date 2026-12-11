@@ -163,5 +163,19 @@
         }
       ]
     }
+  ],
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/lib/cmake",
+    "/lib/*.a",
+    "/lib/*.la",
+    "/share/aclocal",
+    "/share/doc",
+    "/share/man",
+    "/share/tcl-build",
+    "/lib/python3.*/idlelib",
+    "/lib/python3.*/ensurepip",
+    "/lib/python3.*/turtledemo"
   ]
 }
