@@ -1,0 +1,36 @@
+name: Check native Linux receivers
+on:
+  push:
+    branches: [main]
+    paths: ['linux/**', 'tests/**', 'scripts/check-linux-responsiveness.py', '.github/workflows/linux-native.yml']
+  pull_request:
+    paths: ['linux/**', 'tests/**', 'scripts/check-linux-responsiveness.py', '.github/workflows/linux-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:13-slim', 'ubuntu:24.04']
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install distribution packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 python3-tk xvfb xauth uxplay avahi-daemon dbus gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl
+      - name: Check install, receiver recovery and diagnostics
+        run: python3 -m unittest discover -s tests -v
+      - name: Start real AirPlay receiver and exercise Tk interface
+        run: |
+          mkdir -p /run/dbus
+          dbus-daemon --system --fork
+          avahi-daemon --daemonize --no-chroot
+          timeout 90 xvfb-run -a python3 linux/flatpak/smoke_test.py
+          timeout 20 xvfb-run -a python3 scripts/check-linux-responsiveness.py

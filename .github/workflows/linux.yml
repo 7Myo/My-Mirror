@@ -1,6 +1,11 @@
 name: Build Linux Flatpak
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "linux/**"
+      - ".github/workflows/linux.yml"
+      - "docs/brand/**"
   workflow_call:
     inputs:
       ref:

@@ -33,6 +33,16 @@ try:
     assert app.status.cget('text') == 'Prêt à se connecter'
     with socket.create_connection(('127.0.0.1', 7011), timeout=0.2):
         pass
+    # Measure idle work using Tk's normal loop, without a test polling loop.
+    cpu_start = time.process_time()
+    wall_start = time.monotonic()
+    root.after(3000, root.quit)
+    root.mainloop()
+    idle_cpu = 100 * (time.process_time() - cpu_start) / (time.monotonic() - wall_start)
+    def rss(pid):
+        return next(line.split(':', 1)[1].strip() for line in
+                    Path(f'/proc/{pid}/status').read_text().splitlines() if line.startswith('VmRSS:'))
+    print(f'Idle launcher CPU over 3s: {idle_cpu:.2f}%; RSS launcher: {rss(os.getpid())}; UxPlay: {rss(app.process.pid)}')
     capture = os.environ.get('MYMIRROR_CAPTURE_DIR')
     if capture:
         from PIL import ImageGrab
