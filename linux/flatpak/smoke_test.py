@@ -64,7 +64,10 @@ try:
         until(lambda: app.process is None)
         assert app.code_value.get() == '—'
         until(lambda: app.action.winfo_ismapped())
-        assert error.called
+        # SIGKILL need not produce output, particularly with buffered UxPlay builds.
+        assert 's’est arrêté' in app.status.cget('text')
+        if error.called:
+            assert error.call_args.args[1]
     app.start()
     until(lambda: app.ready)
     print('Tk GUI, real UxPlay readiness, audio restart, crash recovery and retry OK')
