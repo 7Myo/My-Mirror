@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only after all build and validation jobs succeed.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${RELEASE_SOURCE_DIR:-$(dirname "$0")/..}"
 mirror_tag=${RELEASE_TAG:?RELEASE_TAG is required}
 mirror_repo=${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}
 [[ "$mirror_tag" == "v$(tr -d '\r\n' < VERSION)" ]]
@@ -35,6 +35,7 @@ gh release download "$mirror_tag" --repo "$mirror_repo" --dir "$mirror_verify"
 (cd "$mirror_verify" && sha256sum -c SHA256SUMS)
 # The Windows updater requires GitHub's SHA-256 asset digest.
 mirror_expected="sha256:$(sha256sum dist/MyMirror.exe | cut -d ' ' -f 1)"
-mirror_digest=$(gh api "repos/$mirror_repo/releases/tags/$mirror_tag" --jq '.assets[] | select(.name == "MyMirror.exe") | .digest')
+mirror_release_api=$(gh release view "$mirror_tag" --repo "$mirror_repo" --json apiUrl --jq .apiUrl)
+mirror_digest=$(gh api "$mirror_release_api" --jq '.assets[] | select(.name == "MyMirror.exe") | .digest')
 [[ "$mirror_digest" == "$mirror_expected" ]]
 gh release edit "$mirror_tag" --repo "$mirror_repo" --draft=false --latest

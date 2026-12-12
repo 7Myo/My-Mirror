@@ -18,7 +18,11 @@ set -euo pipefail
 case "$1 $2" in
     'release view')
         test -f "$MIRROR_TEST_REMOTE/draft" || exit 1
-        echo true;;
+        case "$*" in
+            *'--json isDraft'*) echo true;;
+            *'--json apiUrl'*) echo 'https://api.github.com/repos/example/mirror/releases/1';;
+            *) exit 1;;
+        esac;;
     'release create') touch "$MIRROR_TEST_REMOTE/draft";;
     'release upload')
         for value in "$@"; do
@@ -31,7 +35,9 @@ case "$1 $2" in
             [[ "$value" == */draft ]] || cp "$value" "$mirror_output/"
         done
         if [[ "${MIRROR_TEST_CORRUPT:-0}" == 1 ]]; then echo corrupt >> "$mirror_output/MyMirror.exe"; fi;;
-    'api '*) printf 'sha256:%s\n' "$(sha256sum "$MIRROR_TEST_REMOTE/MyMirror.exe" | cut -d ' ' -f 1)";;
+    'api '*)
+        [[ "$2" == https://api.github.com/repos/example/mirror/releases/1 ]]
+        printf 'sha256:%s\n' "$(sha256sum "$MIRROR_TEST_REMOTE/MyMirror.exe" | cut -d ' ' -f 1)";;
     'release edit') touch "$MIRROR_TEST_REMOTE/published";;
     *) echo "Unexpected gh call: $*" >&2; exit 1;;
 esac
@@ -46,6 +52,6 @@ fi
 grep -Fq "MyMirror.exe: FAILED" "$mirror_test/corrupt.log"
 test -f "$mirror_test/remote/draft"
 test ! -f "$mirror_test/remote/published"
-bash "$mirror_test/app/scripts/publish-release.sh"
+RELEASE_SOURCE_DIR="$mirror_test/app" bash "$mirror_root/scripts/publish-release.sh"
 test -f "$mirror_test/remote/published"
 echo 'Release staging, integrity failure and draft retry OK'
