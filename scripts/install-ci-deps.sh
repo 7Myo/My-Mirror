@@ -23,4 +23,4 @@ if (( EUID != 0 )); then
     mirror_apt=(sudo "${mirror_apt[@]}")
 fi
 "${mirror_apt[@]}" update
-"${mirror_apt[@]}" install -y --no-install-recommends "$@"
+"${mirror_apt[@]}" install -y "$@"
