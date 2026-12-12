@@ -1,6 +1,6 @@
 # Migration native et performances
 
-La version de développement utilise **C++17/GTK 3 sur Linux** et **C#/WinForms sur Windows**. Python, Tcl/Tk et le lanceur Go ont été retirés de l’application Linux, de son installation et des modules Flatpak. Quelques outils facultatifs de génération graphique et de maquette restent en Python ; ils ne sont ni lancés ni embarqués par l’application.
+La version 1.6.0 utilise **C++17/GTK 3 sur Linux** et **C#/WinForms sur Windows**. Python, Tcl/Tk et le lanceur Go ont été retirés de l’application Linux, de son installation et des modules Flatpak. Quelques outils facultatifs de génération graphique et de maquette restent en Python ; ils ne sont ni lancés ni embarqués par l’application.
 
 ## Choix technique
 
@@ -87,4 +87,4 @@ Les opérations lentes du lanceur Windows restent en arrière-plan : prérequis,
 
 Les workflows construisent Windows, le binaire C++ Linux et Flatpak. La définition Nix a été adaptée mais sa construction n’est pas validée dans cet environnement. Les sessions Wayland physiques, HiDPI, GPU réels et la recopie iPhone restent à tester. Les anciens résultats Python sont archivés dans [le rapport historique](linux-validation.md).
 
-Ces changements modifient les sources sur `main`, sans remplacer les fichiers de la release 1.5.1.
+Ces changements sont distribués à partir de la release 1.6.0. Les fichiers de la release historique 1.5.1 sont conservés.

@@ -9,12 +9,12 @@ My Mirror reçoit la recopie d’écran d’un iPhone sur le réseau local. Sur 
 
 ## Télécharger pour Windows
 
-**Windows x64 · Version 1.5.1**
+**Windows x64 · Version 1.6.0**
 
 | Format | Téléchargement | À choisir si… |
 | --- | --- | --- |
-| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
-| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
+| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
+| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
 
 L’installateur ajoute **My Mirror** au menu Démarrer et propose un raccourci bureau facultatif. Il installe l’application pour ton compte dans `%LOCALAPPDATA%\Programs\My Mirror`, sans élévation pour le lanceur lui-même. Tu peux ensuite la désinstaller depuis **Paramètres → Applications → Applications installées**.
 
@@ -30,13 +30,13 @@ La version portable n’ajoute aucune entrée au menu Démarrer : c’est pour c
   <img src="docs/screenshots/windows-home.png" width="440" alt="Accueil Windows de My Mirror : état du récepteur, zone du code AirPlay, option son et bouton Réessayer">
 </p>
 
-Interface Windows 1.5.1 avec le nouveau logo **Écrans** en noir et blanc, ouverte en mode manuel avant connexion. Le code apparaît au démarrage effectif du récepteur.
+Interface Windows avec le logo **Écrans**, ouverte en mode manuel avant connexion. Le code apparaît au démarrage effectif du récepteur.
 
 <p align="center">
-  <img src="docs/screenshots/linux-home.png" width="440" alt="Accueil Linux de My Mirror avec le nouveau logo et le bouton Préparer AirPlay">
+  <img src="docs/screenshots/linux-home.png" width="440" alt="Accueil Linux natif C++/GTK de My Mirror, récepteur arrêté">
 </p>
 
-Interface Linux C++/GTK de développement, récepteur arrêté. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
+Interface Linux C++/GTK, récepteur arrêté. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
 
 ## Première connexion
 
@@ -69,16 +69,24 @@ My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **
 
 ## Linux
 
-Les sources de `main` utilisent désormais **C++17/GTK 3 sur Linux**, avec installation intégrée et tests natifs, sans dépendance d’exécution Python, Tcl/Tk ou Go. Windows conserve C#/WinForms. Consulte le [guide Linux](linux/README.md) et les [mesures de performances](docs/performance.md). **Les téléchargements 1.5.1 ci-dessous conservent l’ancienne interface Python : la migration nécessite une nouvelle construction.**
+La version **1.6.0** utilise **C++17/GTK 3 sur Linux**, avec installation intégrée, sans dépendance d’exécution Python, Tcl/Tk ou Go. Windows conserve C#/WinForms. Consulte le [guide Linux](linux/README.md) et les [mesures de performances](docs/performance.md).
 
-Deux formats sont disponibles dans la même release **1.5.1** :
-
-| Format | Version | Prérequis |
+| Format | Téléchargement | Prérequis |
 | --- | --- | --- |
-| [Lanceur direct x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64) | 1.5.1 | Python 3, Tkinter, UxPlay et Avahi installés sur le système. |
-| [Flatpak x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak) | 1.5.1 | Flatpak et Avahi sur l’hôte ; le paquet inclut UxPlay et l’interface. |
+| **Binaire natif x86_64** | [MyMirror-Linux-x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64) | Ubuntu 24.04 / Debian 13 ou système compatible, GTK 3, UxPlay et Avahi. |
+| **Flatpak x86_64** | [MyMirror-Linux-x86_64.flatpak](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64.flatpak) | Flatpak et Avahi sur l’hôte ; UxPlay et l’interface sont inclus. |
 
-Le Flatpak inclut le nouveau logo et les mêmes corrections de l’interface que le lanceur direct. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
+Le Flatpak est conseillé pour les autres distributions et les systèmes plus anciens. Après téléchargement du binaire natif :
+
+```sh
+chmod +x MyMirror-Linux-x86_64
+./MyMirror-Linux-x86_64 --install
+~/.local/bin/my-mirror
+```
+
+Les [sommes SHA-256](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/SHA256SUMS) permettent de vérifier les téléchargements. Pour installer les dépendances et le Flatpak, consulte le [guide Linux](linux/README.md).
+
+Le Flatpak utilise la même interface C++ que le binaire natif. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
 
 Consulte le **[guide Linux](linux/README.md)** pour choisir entre l’installation native, Flatpak et Nix, préparer les autres distributions et configurer le réseau.
 
@@ -88,7 +96,7 @@ Les pistes **Lin**, **Sauge** et **Encre** ont été étudiées ; l’interface 
 
 ## Compilation et vérifications
 
-Les sources de développement améliorent aussi la réactivité du lanceur Windows et remplacent l’interface Python Linux par une application native C++/GTK. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
+La version 1.6.0 améliore la réactivité du lanceur Windows et remplace l’interface Python Linux par une application native C++/GTK. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
 
 Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :
 

@@ -1,8 +1,30 @@
 # My Mirror pour Linux — C++/GTK
 
-Les sources actuelles utilisent **C++17 et GTK 3**, avec UxPlay/GStreamer pour AirPlay. L’application et son installation fonctionnent sans Python, Tcl/Tk, Go ou navigateur embarqué. Le nom du récepteur reste **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée.
+La version 1.6.0 utilise **C++17 et GTK 3**, avec UxPlay/GStreamer pour AirPlay. L’application et son installation fonctionnent sans Python, Tcl/Tk, Go ou navigateur embarqué. Le nom du récepteur reste **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée.
 
-**La migration est sur `main`. Les téléchargements 1.5.1 existants utilisent encore l’ancienne interface Python.** Une nouvelle construction est nécessaire pour bénéficier de la version native.
+Télécharge le [binaire natif 1.6.0](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64) ou le [Flatpak 1.6.0](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64.flatpak). Les anciens fichiers 1.5.1 restent disponibles dans leur release historique.
+
+## Installer le binaire téléchargé
+
+Le binaire publié cible Ubuntu 24.04 / Debian 13 et les systèmes compatibles. Sur ces distributions, installe les bibliothèques et le moteur :
+
+```sh
+sudo apt update
+sudo apt install --no-install-recommends libgtk-3-0t64 libstdc++6 librsvg2-common uxplay avahi-daemon \
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+  gstreamer1.0-libav gstreamer1.0-gl gstreamer1.0-x
+sudo systemctl enable --now avahi-daemon
+```
+
+Dans le dossier de téléchargement, après vérification avec `SHA256SUMS` de la release :
+
+```sh
+chmod +x MyMirror-Linux-x86_64
+./MyMirror-Linux-x86_64 --install
+~/.local/bin/my-mirror
+```
+
+Sur les systèmes plus anciens, utilise Flatpak ou reconstruis localement.
 
 ## Construire sur Debian et Ubuntu
 
@@ -25,7 +47,7 @@ GTK 3 prend en charge X11 et Wayland. Les tests utilisent Xvfb ; les bureaux phy
 
 ## Installer pour ton compte
 
-Après la construction :
+Après la construction, ou avec le binaire téléchargé :
 
 ```sh
 ./linux/build/my-mirror --install
@@ -55,9 +77,17 @@ Le bouton **Préparer AirPlay** peut installer les dépendances sur les système
 
 ## Flatpak
 
-La nouvelle définition ne construit plus Python, Tcl ou Tk. Elle utilise GTK fourni par GNOME 51 et inclut le binaire C++, UxPlay et les dépendances AirPlay nécessaires. Sur l’hôte, installe Flatpak et active Avahi avec ton gestionnaire de paquets.
+Le paquet 1.6.0 ne construit plus Python, Tcl ou Tk. Elle utilise GTK fourni par GNOME 51 et inclut le binaire C++, UxPlay et les dépendances AirPlay nécessaires. Sur l’hôte, installe Flatpak et active Avahi avec ton gestionnaire de paquets.
 
-Pour construire, avec Flatpak Builder et Flathub disponibles :
+Après téléchargement du fichier `.flatpak` :
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./MyMirror-Linux-x86_64.flatpak
+flatpak run io.github.SevenMyo.MyMirror
+```
+
+Pour reconstruire depuis les sources, avec Flatpak Builder disponible :
 
 ```sh
 sh linux/flatpak/build.sh
