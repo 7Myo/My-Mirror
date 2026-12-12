@@ -22,18 +22,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_tag || github.ref }}
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: linux/go.mod
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-tk
-          /usr/bin/python3 -m unittest discover -s tests -v
-      - working-directory: linux
+      - name: Build and test the native Linux application
         run: |
-          go vet ./...
-          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o MyMirror-Linux-x86_64 .
-          ./MyMirror-Linux-x86_64 --version
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++ pkg-config libgtk-3-dev xvfb xauth
+          cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build linux/build -j2
+          ctest --test-dir linux/build --output-on-failure
+          strip --strip-unneeded linux/build/my-mirror
+          cp linux/build/my-mirror linux/MyMirror-Linux-x86_64
+          linux/MyMirror-Linux-x86_64 --version
       - uses: actions/upload-artifact@v4
         with:
           name: linux-direct

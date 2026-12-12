@@ -2,10 +2,13 @@ name: Check native Linux receivers
 on:
   push:
     branches: [main]
-    paths: ['linux/**', 'tests/**', 'scripts/check-linux-responsiveness.py', '.github/workflows/linux-native.yml']
+    paths: ['linux/**', 'tests/**', 'scripts/check-linux.sh', '.github/workflows/linux-native.yml']
   pull_request:
-    paths: ['linux/**', 'tests/**', 'scripts/check-linux-responsiveness.py', '.github/workflows/linux-native.yml']
+    paths: ['linux/**', 'tests/**', 'scripts/check-linux.sh', '.github/workflows/linux-native.yml']
   workflow_dispatch:
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -24,13 +27,15 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends python3 python3-tk xvfb xauth uxplay avahi-daemon dbus gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl
+          apt-get install -y --no-install-recommends cmake g++ pkg-config libgtk-3-dev librsvg2-common xvfb xauth uxplay avahi-daemon dbus gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl
       - name: Check install, receiver recovery and diagnostics
-        run: python3 -m unittest discover -s tests -v
-      - name: Start real AirPlay receiver and exercise Tk interface
+        run: |
+          cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build linux/build -j2
+          ctest --test-dir linux/build --output-on-failure
+      - name: Start real AirPlay receiver and exercise GTK interface
         run: |
           mkdir -p /run/dbus
           dbus-daemon --system --fork
           avahi-daemon --daemonize --no-chroot
-          timeout 90 xvfb-run -a python3 linux/flatpak/smoke_test.py
-          timeout 20 xvfb-run -a python3 scripts/check-linux-responsiveness.py
+          timeout 90 xvfb-run -a linux/build/test-app --real

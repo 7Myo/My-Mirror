@@ -11,3 +11,5 @@ linux/flatpak/.flatpak-builder/
 linux/flatpak/*.flatpak
 tests/__pycache__/
 dist/
+
+linux/build*/

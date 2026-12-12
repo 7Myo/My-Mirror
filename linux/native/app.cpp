@@ -35,13 +35,13 @@ App::App(ReceiverOptions options, bool automatic) : engine_(options.executable),
     gtk_window_set_resizable(GTK_WINDOW(window_), false);
     gtk_window_set_position(GTK_WINDOW(window_), GTK_WIN_POS_CENTER);
     gtk_window_set_icon_name(GTK_WINDOW(window_), "io.github.SevenMyo.MyMirror");
-    auto* icon = gdk_pixbuf_new_from_resource_at_scale("/io/github/SevenMyo/MyMirror/app-icon.svg", 64, 64, true, nullptr);
+    auto* icon = gdk_pixbuf_new_from_resource_at_scale("/io/github/SevenMyo/MyMirror/app-icon.png", 64, 64, true, nullptr);
     if (icon) { gtk_window_set_icon(GTK_WINDOW(window_), icon); g_object_unref(icon); }
     auto* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_set_border_width(GTK_CONTAINER(box), 24);
     gtk_container_add(GTK_CONTAINER(window_), box);
     auto* header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
-    show_image(header, "/io/github/SevenMyo/MyMirror/logo.svg", 54);
+    show_image(header, "/io/github/SevenMyo/MyMirror/logo.png", 54);
     auto* titles = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_box_pack_start(GTK_BOX(titles), label("My Mirror", "title"), false, false, 0);
     status_ = label("Récepteur arrêté.", "status");
