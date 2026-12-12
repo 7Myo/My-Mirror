@@ -67,6 +67,20 @@ ASAN_OPTIONS=detect_leaks=0 ctest --test-dir linux/build-sanitize --output-on-fa
 
 La détection de fuites est désactivée dans cette dernière commande pour les caches persistants des bibliothèques graphiques ; AddressSanitizer et UndefinedBehaviorSanitizer continuent de contrôler les accès mémoire et les comportements indéfinis.
 
+## Résultats GitHub Actions
+
+La révision applicative `2ab5c9c` a passé les contrôles du 12 décembre 2026 :
+
+| Contrôle | Résultat et preuve |
+| --- | --- |
+| Compilation C++ Linux et C# Windows, installation Windows, dix cycles d’arrêt Windows | [Réussi](https://github.com/7Myo/My-Mirror/actions/runs/48964804645) |
+| Debian 13 et Ubuntu 24.04 : quatre suites CTest, vrai UxPlay, ASan/UBSan | [Réussi sur les deux distributions](https://github.com/7Myo/My-Mirror/actions/runs/48964804659) |
+| Flatpak natif : construction, installation, absence de Python applicatif et vrai UxPlay | [Réussi](https://github.com/7Myo/My-Mirror/actions/runs/48964804648) |
+
+Pendant les tests UxPlay réels, l’intervalle maximal entre événements GTK était de 21,1 ms sur Debian, 21,0 ms sur Ubuntu et 22,3 ms dans Flatpak. Les tests de stress et d’installation passent aussi sous AddressSanitizer et UndefinedBehaviorSanitizer, avec la détection des fuites des caches graphiques désactivée comme indiqué plus haut.
+
+Le **bundle Flatpak natif pèse 573 480 octets**, contre **26 668 256 octets** pour le [dernier paquet Python validé](https://github.com/7Myo/My-Mirror/actions/runs/48794888971), soit environ **98 % de réduction du bundle applicatif**. Le runtime GNOME partagé est exclu de ces deux tailles ; son téléchargement initial reste nécessaire. La suppression des modules Python/Tcl/Tk explique l’essentiel du gain. Le paquet et le diagnostic UxPlay ont été exécutés dans le bac à sable, sans iPhone connecté.
+
 ## Windows et distribution
 
 Les opérations lentes du lanceur Windows restent en arrière-plan : prérequis, lancement, arrêt, recherche de sockets et SHA-256 des mises à jour. La compilation active `/optimize+` et conserve le compilateur .NET Framework. `scripts/check-windows-responsiveness.ps1` exerce dix arrêts avec fermeture pendant l’opération et contrôle du son désactivé ; les tests d’installation/désinstallation sont conservés.
