@@ -81,6 +81,14 @@ Pendant les tests UxPlay réels, l’intervalle maximal entre événements GTK �
 
 Le **bundle Flatpak natif pèse 573 480 octets**, contre **26 668 256 octets** pour le [dernier paquet Python validé](https://github.com/7Myo/My-Mirror/actions/runs/48794888971), soit environ **98 % de réduction du bundle applicatif**. Le runtime GNOME partagé est exclu de ces deux tailles ; son téléchargement initial reste nécessaire. La suppression des modules Python/Tcl/Tk explique l’essentiel du gain. Le paquet et le diagnostic UxPlay ont été exécutés dans le bac à sable, sans iPhone connecté.
 
+## Photos et changements de format sur Windows — 1.6.1
+
+La fenêtre du moteur pouvait se déplacer ou changer sa propre taille au passage à une photo ou à un autre format vidéo. My Mirror réglait sa taille à l’intégration initiale et au redimensionnement de l’hôte ; un changement initié par le moteur pouvait donc laisser une petite surface au milieu de l’hôte noir.
+
+La version 1.6.1 surveille les événements Windows de déplacement et de taille de la surface intégrée, dans le processus du moteur. Elle remet cette surface à l’origine du client et aux dimensions de la fenêtre My Mirror. La vérification périodique existante assure une reprise si un événement est manqué. Les dimensions sont comparées avant d’agir, pour éviter de redimensionner en permanence. Les proportions de l’image continuent d’être gérées par le moteur vidéo.
+
+`scripts/check-windows-renderer.ps1` lance une fenêtre native dans un autre processus, l’intègre à My Mirror puis lui impose successivement une petite taille de photo, des formats paysage et portrait et un déplacement. Le timer est arrêté pendant le test : les corrections doivent venir des événements natifs. Le test vérifie aussi le redimensionnement de l’hôte et le retrait de la surveillance à la fermeture. Ce scénario passe en CI ; la réception d’une photo depuis un iPhone physique reste à confirmer sur le matériel concerné.
+
 ## Windows et distribution
 
 Les opérations lentes du lanceur Windows restent en arrière-plan : prérequis, lancement, arrêt, recherche de sockets et SHA-256 des mises à jour. La compilation active `/optimize+` et conserve le compilateur .NET Framework. `scripts/check-windows-responsiveness.ps1` exerce dix arrêts avec fermeture pendant l’opération et contrôle du son désactivé ; les tests d’installation/désinstallation sont conservés.

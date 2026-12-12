@@ -9,12 +9,12 @@ My Mirror reçoit la recopie d’écran d’un iPhone sur le réseau local. Sur 
 
 ## Télécharger pour Windows
 
-**Windows x64 · Version 1.6.0**
+**Windows x64 · Version 1.6.1**
 
 | Format | Téléchargement | À choisir si… |
 | --- | --- | --- |
-| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
-| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
+| **Installation** | [MyMirror-Setup-x64.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror-Setup-x64.exe) | Tu veux ouvrir My Mirror depuis la recherche Windows ou le menu Démarrer. |
+| **Portable** | [MyMirror.exe](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror.exe) | Tu veux lancer directement le fichier, sans installer le lanceur. |
 
 L’installateur ajoute **My Mirror** au menu Démarrer et propose un raccourci bureau facultatif. Il installe l’application pour ton compte dans `%LOCALAPPDATA%\Programs\My Mirror`, sans élévation pour le lanceur lui-même. Tu peux ensuite la désinstaller depuis **Paramètres → Applications → Applications installées**.
 
@@ -69,12 +69,12 @@ My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **
 
 ## Linux
 
-La version **1.6.0** utilise **C++17/GTK 3 sur Linux**, avec installation intégrée, sans dépendance d’exécution Python, Tcl/Tk ou Go. Windows conserve C#/WinForms. Consulte le [guide Linux](linux/README.md) et les [mesures de performances](docs/performance.md).
+La version **1.6.1** utilise **C++17/GTK 3 sur Linux**, avec installation intégrée, sans dépendance d’exécution Python, Tcl/Tk ou Go. Windows conserve C#/WinForms. Consulte le [guide Linux](linux/README.md) et les [mesures de performances](docs/performance.md).
 
 | Format | Téléchargement | Prérequis |
 | --- | --- | --- |
-| **Binaire natif x86_64** | [MyMirror-Linux-x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64) | Ubuntu 24.04 / Debian 13 ou système compatible, GTK 3, UxPlay et Avahi. |
-| **Flatpak x86_64** | [MyMirror-Linux-x86_64.flatpak](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64.flatpak) | Flatpak et Avahi sur l’hôte ; UxPlay et l’interface sont inclus. |
+| **Binaire natif x86_64** | [MyMirror-Linux-x86_64](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror-Linux-x86_64) | Ubuntu 24.04 / Debian 13 ou système compatible, GTK 3, UxPlay et Avahi. |
+| **Flatpak x86_64** | [MyMirror-Linux-x86_64.flatpak](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror-Linux-x86_64.flatpak) | Flatpak et Avahi sur l’hôte ; UxPlay et l’interface sont inclus. |
 
 Le Flatpak est conseillé pour les autres distributions et les systèmes plus anciens. Après téléchargement du binaire natif :
 
@@ -84,7 +84,7 @@ chmod +x MyMirror-Linux-x86_64
 ~/.local/bin/my-mirror
 ```
 
-Les [sommes SHA-256](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/SHA256SUMS) permettent de vérifier les téléchargements. Pour installer les dépendances et le Flatpak, consulte le [guide Linux](linux/README.md).
+Les [sommes SHA-256](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/SHA256SUMS) permettent de vérifier les téléchargements. Pour installer les dépendances et le Flatpak, consulte le [guide Linux](linux/README.md).
 
 Le Flatpak utilise la même interface C++ que le binaire natif. Sur Linux, UxPlay ouvre une fenêtre vidéo séparée ; l’accueil reste ouvert pour le code et le son. Fermer l’accueil arrête le moteur. Les mises à jour intégrées concernent Windows.
 

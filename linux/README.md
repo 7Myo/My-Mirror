@@ -1,8 +1,8 @@
 # My Mirror pour Linux — C++/GTK
 
-La version 1.6.0 utilise **C++17 et GTK 3**, avec UxPlay/GStreamer pour AirPlay. L’application et son installation fonctionnent sans Python, Tcl/Tk, Go ou navigateur embarqué. Le nom du récepteur reste **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée.
+La version 1.6.1 utilise **C++17 et GTK 3**, avec UxPlay/GStreamer pour AirPlay. L’application et son installation fonctionnent sans Python, Tcl/Tk, Go ou navigateur embarqué. Le nom du récepteur reste **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée.
 
-Télécharge le [binaire natif 1.6.0](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64) ou le [Flatpak 1.6.0](https://github.com/7Myo/My-Mirror/releases/download/v1.6.0/MyMirror-Linux-x86_64.flatpak). Les anciens fichiers 1.5.1 restent disponibles dans leur release historique.
+Télécharge le [binaire natif 1.6.1](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror-Linux-x86_64) ou le [Flatpak 1.6.1](https://github.com/7Myo/My-Mirror/releases/download/v1.6.1/MyMirror-Linux-x86_64.flatpak). Les anciens fichiers 1.5.1 restent disponibles dans leur release historique.
 
 ## Installer le binaire téléchargé
 
@@ -77,7 +77,7 @@ Le bouton **Préparer AirPlay** peut installer les dépendances sur les système
 
 ## Flatpak
 
-Le paquet 1.6.0 ne construit plus Python, Tcl ou Tk. Elle utilise GTK fourni par GNOME 51 et inclut le binaire C++, UxPlay et les dépendances AirPlay nécessaires. Sur l’hôte, installe Flatpak et active Avahi avec ton gestionnaire de paquets.
+Le paquet 1.6.1 ne construit plus Python, Tcl ou Tk. Elle utilise GTK fourni par GNOME 51 et inclut le binaire C++, UxPlay et les dépendances AirPlay nécessaires. Sur l’hôte, installe Flatpak et active Avahi avec ton gestionnaire de paquets.
 
 Après téléchargement du fichier `.flatpak` :
 

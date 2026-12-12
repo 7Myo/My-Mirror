@@ -1,27 +1,29 @@
-# My Mirror 1.6.0 — Linux natif et réactivité
+# My Mirror 1.6.1 — Photos et changements de format
 
-Linux utilise désormais **C++17 et GTK 3**. L’application et son installation fonctionnent sans Python, Tcl/Tk ni lanceur Go. Le nom AirPlay, le code temporaire, le son et la fenêtre vidéo UxPlay sont conservés.
+## Correctif Windows
 
-- Installation native avec `./MyMirror-Linux-x86_64 --install`, entrée dans le menu des applications et désinstallation avec `~/.local/bin/my-mirror --uninstall`.
-- Interface réactive pendant le démarrage, le changement de son et l’arrêt. Journaux limités à 8 Kio, récupération après panne, arrêt forcé après deux secondes si le moteur ne répond pas.
-- Flatpak reconstruit autour de l’application C++, sans embarquer Python/Tcl/Tk ; le runtime GNOME reste partagé et téléchargé séparément.
-- Windows conserve C#/WinForms. Le lancement et l’arrêt du récepteur, la recherche des sockets et la vérification des mises à jour passent en arrière-plan ; compilation optimisée.
-- Compilation Linux fiabilisée face aux dépôts tiers indisponibles des runners GitHub. Les fichiers de la release sont retéléchargés et contrôlés avant publication.
+La surface vidéo pouvait se déplacer ou se réduire lors du passage à une photo ou à un autre format. Elle apparaissait alors trop petite au milieu d’une grande fenêtre noire.
 
-## Téléchargements
+My Mirror surveille maintenant les changements de taille et de position du rendu intégré et le remet automatiquement aux dimensions de la fenêtre vidéo. Le moteur conserve la gestion des proportions de l’image. Une vérification complémentaire couvre les événements manqués, sans redimensionnement permanent.
+
+Un test Windows lance le rendu dans un autre processus et vérifie les petits formats de photo, le paysage, le portrait, les déplacements, le redimensionnement de l’hôte et le nettoyage à la fermeture.
+
+## Captures et versions
+
+- L’image Linux noire du README est remplacée par une vraie capture de l’application. La capture attend la fin du dessin GTK et refuse d’enregistrer une image vide.
+- Les captures Windows et Linux proviennent des applications compilées, sans connexion iPhone simulée.
+- Linux reste en C++17/GTK 3, avec installation intégrée sans Python ni Go. Windows reste en C#/WinForms.
+
+## Télécharger et mettre à jour
 
 | Fichier | Utilisation |
 | --- | --- |
-| **MyMirror-Setup-x64.exe** | Installation Windows pour ton compte, raccourci Démarrer, raccourci bureau facultatif et désinstallation depuis les paramètres. |
+| **MyMirror-Setup-x64.exe** | Installation ou mise à jour Windows, raccourci Démarrer et désinstallation depuis les paramètres. |
 | **MyMirror.exe** | Windows portable ; UxPlay Windows et Bonjour restent nécessaires. |
-| **MyMirror-Linux-x86_64** | Application C++ native pour Ubuntu 24.04 / Debian 13 et systèmes compatibles. Nécessite GTK 3, UxPlay, ses codecs et Avahi. Après téléchargement : `chmod +x MyMirror-Linux-x86_64`, puis `./MyMirror-Linux-x86_64 --install`. |
-| **MyMirror-Linux-x86_64.flatpak** | Linux avec interface et UxPlay inclus. Flatpak et Avahi restent nécessaires sur l’hôte ; recommandé pour les autres distributions et les systèmes plus anciens. |
+| **MyMirror-Linux-x86_64** | Linux natif pour Ubuntu 24.04 / Debian 13 et systèmes compatibles. GTK 3, UxPlay, ses codecs et Avahi sont nécessaires. |
+| **MyMirror-Linux-x86_64.flatpak** | Linux avec l’interface et UxPlay inclus. Flatpak et Avahi sont nécessaires sur l’hôte. |
 | **SHA256SUMS** | Sommes SHA-256 des quatre fichiers applicatifs. |
 
-Consulte le [guide Linux](https://github.com/7Myo/My-Mirror/blob/v1.6.0/linux/README.md) pour les dépendances, Flatpak, la migration depuis l’ancienne installation et le réseau. Les mises à jour intégrées restent disponibles sur Windows.
+Sur Windows, relance My Mirror et utilise **Mettre à jour**, ou télécharge le nouvel installateur/binaire. Quitte l’application avant une mise à jour manuelle.
 
-## Validation
-
-Compilation et tests Windows/Linux, installation/désinstallation Windows, dix cycles d’arrêt Windows, tests natifs Debian 13 et Ubuntu 24.04, contrôles AddressSanitizer/UBSan, construction et installation Flatpak, essais avec UxPlay réel et vérification des téléchargements par SHA-256.
-
-Les [mesures du lanceur](https://github.com/7Myo/My-Mirror/blob/v1.6.0/docs/performance.md) montrent environ 25 % de gain au démarrage dans l’environnement de test, avec un coût mémoire GTK légèrement supérieur à Tkinter. La fluidité vidéo et la latence AirPlay nécessitent encore un essai avec un iPhone réel ; les tests automatisés ne les mesurent pas.
+Le [guide Linux](https://github.com/7Myo/My-Mirror/blob/v1.6.1/linux/README.md) et le [rapport de validation](https://github.com/7Myo/My-Mirror/blob/v1.6.1/docs/performance.md) détaillent l’installation et les contrôles. Les tests reproduisent les changements de géométrie du rendu et les cycles du récepteur ; ils ne remplacent pas un essai photo/vidéo avec un iPhone réel.
