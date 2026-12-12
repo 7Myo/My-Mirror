@@ -27,16 +27,16 @@ La version portable n’ajoute aucune entrée au menu Démarrer : c’est pour c
 ## Aperçu
 
 <p align="center">
-  <img src="docs/screenshots/windows-home.png" width="440" alt="Accueil Windows de My Mirror : état du récepteur, zone du code AirPlay, option son et bouton Réessayer">
+  <img src="docs/screenshots/windows-home.png" width="436" alt="Accueil Windows de My Mirror : état du récepteur, zone du code AirPlay, option son et bouton Réessayer">
 </p>
 
-Interface Windows avec le logo **Écrans**, ouverte en mode manuel avant connexion. Le code apparaît au démarrage effectif du récepteur.
+Capture de l’application Windows compilée, récepteur arrêté avant connexion. Le code apparaît au démarrage effectif du récepteur.
 
 <p align="center">
-  <img src="docs/screenshots/linux-home.png" width="440" alt="Accueil Linux natif C++/GTK de My Mirror, récepteur arrêté">
+  <img src="docs/screenshots/linux-home.png" width="410" alt="Accueil Linux natif C++/GTK de My Mirror, récepteur arrêté">
 </p>
 
-Interface Linux C++/GTK, récepteur arrêté. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
+Capture de l’application Linux C++/GTK compilée, récepteur arrêté. Les deux images sont produites depuis les véritables applications, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
 
 ## Première connexion
 
