@@ -59,6 +59,12 @@ int main(int argc, char** argv) {
         require(crash.snapshot().diagnostic.find("final diagnostic") != std::string::npos, "Final crash output");
         require(crash.snapshot().pin.empty(), "Crash clears PIN");
 
+        mirror::Receiver closed_pipe({fixture("closedpipe"), 3000, 100});
+        require(closed_pipe.start(true), "Closed output pipe start");
+        until([&] { return closed_pipe.snapshot().phase == mirror::Phase::ready; });
+        closed_pipe.stop();
+        until([&] { return closed_pipe.snapshot().phase == mirror::Phase::stopped; });
+
         mirror::Receiver timeout({fixture("nosocket"), 200, 100});
         require(timeout.start(true), "Timeout fixture start");
         until([&] { return timeout.snapshot().phase == mirror::Phase::failed; });

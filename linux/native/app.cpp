@@ -8,6 +8,7 @@ GtkWidget* label(const char* text, const char* name = nullptr) {
     auto* widget = gtk_label_new(text);
     gtk_label_set_xalign(GTK_LABEL(widget), 0);
     gtk_label_set_line_wrap(GTK_LABEL(widget), true);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(widget), PANGO_WRAP_WORD_CHAR);
     gtk_label_set_max_width_chars(GTK_LABEL(widget), 42);
     if (name) gtk_widget_set_name(widget, name);
     return widget;
@@ -71,7 +72,11 @@ App::App(ReceiverOptions options, bool automatic) : engine_(options.executable),
     details_ = gtk_expander_new("Détails du moteur");
     diagnostic_ = label("");
     gtk_label_set_selectable(GTK_LABEL(diagnostic_), true);
-    gtk_container_add(GTK_CONTAINER(details_), diagnostic_);
+    auto* scroll = gtk_scrolled_window_new(nullptr, nullptr);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_size_request(scroll, -1, 120);
+    gtk_container_add(GTK_CONTAINER(scroll), diagnostic_);
+    gtk_container_add(GTK_CONTAINER(details_), scroll);
     gtk_box_pack_start(GTK_BOX(box), details_, false, false, 0);
     gtk_box_pack_start(GTK_BOX(box), label("Created by 7myo", "credit"), false, false, 0);
     // Respect desktop high-contrast themes; only apply the familiar palette otherwise.

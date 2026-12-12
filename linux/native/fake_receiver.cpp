@@ -25,5 +25,6 @@ int main(int argc, char** argv) {
     }
     for (int i = 1; i < argc; ++i) std::cout << argv[i] << ' ';
     std::cout << '\n' << std::flush;
+    if (mode.find("closedpipe") != std::string::npos) { close(STDOUT_FILENO); close(STDERR_FILENO); }
     for (;;) pause();
 }

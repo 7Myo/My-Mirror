@@ -8,7 +8,7 @@ Les sources actuelles utilisent **C++17 et GTK 3**, avec UxPlay/GStreamer pour A
 
 ```sh
 sudo apt update
-sudo apt install --no-install-recommends git cmake g++ pkg-config libgtk-3-dev librsvg2-common \
+sudo apt install --no-install-recommends git cmake make g++ pkg-config libgtk-3-dev librsvg2-common \
   uxplay avahi-daemon gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
   gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl gstreamer1.0-x
 sudo systemctl enable --now avahi-daemon

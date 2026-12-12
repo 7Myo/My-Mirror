@@ -69,7 +69,7 @@ void install_for_user(bool uninstall, const std::filesystem::path& requested_pre
     try { write_file(icon, svg, size, 0644); }
     catch (...) { g_bytes_unref(bytes); throw; }
     g_bytes_unref(bytes);
-    std::string entry = "[Desktop Entry]\nType=Application\nName=My Mirror\nComment=Recevoir la recopie AirPlay sur le réseau local\nExec=" + command +
+    std::string entry = "[Desktop Entry]\nType=Application\nName=My Mirror\nComment=Recevoir la recopie AirPlay sur le réseau local\nExec=/usr/bin/env " + command +
         "\nIcon=" + icon_value + "\nTerminal=false\nCategories=AudioVideo;Network;\nStartupNotify=false\n";
     write_file(desktop, entry.data(), entry.size(), 0644);
     // Remove the obsolete Python payload when upgrading the former native installation.

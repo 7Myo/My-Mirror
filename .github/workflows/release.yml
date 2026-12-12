@@ -25,7 +25,7 @@ jobs:
       - name: Build and test the native Linux application
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake g++ pkg-config libgtk-3-dev xvfb xauth
+          sudo apt-get install -y --no-install-recommends cmake make g++ pkg-config libgtk-3-dev xvfb xauth
           cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
           cmake --build linux/build -j2
           ctest --test-dir linux/build --output-on-failure

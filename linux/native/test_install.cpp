@@ -1,4 +1,6 @@
 #include <gio/gio.h>
+#include <gio/gdesktopappinfo.h>
+#include <sys/wait.h>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -53,7 +55,33 @@ int main(int argc, char** argv) {
         require(g_key_file_load_from_file(entry, desktop.c_str(), G_KEY_FILE_NONE, nullptr), "Desktop entry parses");
         auto* exec = g_key_file_get_string(entry, "Desktop Entry", "Exec", nullptr);
         require(exec && std::string(exec).find("%%field") != std::string::npos, "Desktop field codes escaped");
+        // Launch the real Desktop Entry through GIO's field-code parser.
+        g_key_file_set_string(entry, "Desktop Entry", "Exec", (std::string(exec) + " --version").c_str());
         g_free(exec);
+        auto* app = g_desktop_app_info_new_from_keyfile(entry);
+        require(app != nullptr, "Desktop application info");
+        int output[2];
+        require(pipe(output) == 0, "Desktop launch pipe");
+        GPid pid = 0;
+        GError* error = nullptr;
+        bool launched = g_desktop_app_info_launch_uris_as_manager_with_fds(app, nullptr, nullptr,
+            G_SPAWN_DO_NOT_REAP_CHILD, nullptr, nullptr,
+            +[](GDesktopAppInfo*, GPid value, gpointer data) { *static_cast<GPid*>(data) = value; },
+            &pid, -1, output[1], -1, &error);
+        close(output[1]);
+        if (!launched) {
+            std::string message = error ? error->message : "Desktop launch failed";
+            g_clear_error(&error);
+            throw std::runtime_error(message);
+        }
+        char buffer[256]{};
+        auto count = read(output[0], buffer, sizeof buffer);
+        close(output[0]);
+        int status = 0;
+        require(pid > 0 && waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0, "Desktop launch status");
+        require(count > 0 && std::string(buffer, count).find("C++/GTK") != std::string::npos, "Desktop path escaping");
+        g_spawn_close_pid(pid);
+        g_object_unref(app);
         g_key_file_unref(entry);
         run({installed.string(), "--uninstall", "--prefix", prefix.string()});
         require(!fs::exists(installed) && !fs::exists(desktop), "Uninstall binary and desktop entry");

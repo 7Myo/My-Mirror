@@ -16,7 +16,7 @@ UxPlay/GStreamer effectue déjà le décodage vidéo en code natif. La cible de 
 
 ## Mesures comparatives
 
-Mesures locales sur Ubuntu 24.04 dans un conteneur, sous le même serveur Xvfb, avec le vrai UxPlay et Avahi, sans flux vidéo. Trois essais alternés par version, construction C++ Release avec LTO. La référence Python provient du commit `7d946b0`, avant migration.
+Mesures locales sur Ubuntu 24.04 dans un conteneur, sous le même serveur Xvfb, avec le vrai UxPlay et Avahi, sans flux vidéo. Trois essais alternés par version, construction C++ Release avec LTO. La référence Python provient du commit `7d946b0`, avant migration ; la construction C++ mesurée correspond au commit `3c88bc9`.
 
 | Mesure | Python/Tkinter | C++/GTK |
 | --- | ---: | ---: |
