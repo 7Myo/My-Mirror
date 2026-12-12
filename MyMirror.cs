@@ -219,61 +219,66 @@ internal sealed class Mirror : Form
         bool prepared = false;
         try
         {
-            if (await Task.Run(() => ReceiverSetup.NeedsSetup(Engine)))
+            string error = null;
+            try
             {
-                setupRequired = true;
-                status.Text = "Une préparation est nécessaire au premier lancement.";
-                retry.Text = "&Préparer AirPlay";
-                retry.Visible = true;
-                return;
-            }
-            string code = MakeCode();
-            bool audio = airPlayAudio.Checked;
-            await Task.Run(() =>
-            {
-                if (File.Exists(MachineArgs)) throw new InvalidOperationException("Une configuration UxPlay est imposée dans ProgramData. Elle doit être gérée par l’administrateur.");
-                var engines = Process.GetProcessesByName("uxplay-windows");
-                try
+                if (await Task.Run(() => ReceiverSetup.NeedsSetup(Engine)))
                 {
-                    if (engines.Any(p => !p.HasExited))
-                        throw new InvalidOperationException("UxPlay tourne déjà. Fais un clic droit sur son icône près de l’horloge, choisis Quitter, puis clique sur Réessayer.");
-                }
-                finally { foreach (var engine in engines) engine.Dispose(); }
-                Restore();
-                using (var svc = new ServiceController("Bonjour Service"))
-                    if (svc.Status != ServiceControllerStatus.Running) throw new InvalidOperationException("Le service Bonjour doit être démarré.");
-                Directory.CreateDirectory(Path.GetDirectoryName(ArgsFile));
-                string config = EngineArguments(code, audio);
-                SaveRecovery(config);
-                prepared = true;
-                WriteFile(ArgsFile, Utf8.GetBytes(config));
-                job = new EngineJob();
-                child = Process.Start(new ProcessStartInfo(Engine) { WorkingDirectory = Path.GetDirectoryName(Engine), UseShellExecute = false });
-                job.Attach(child);
-            });
-            startup.Restart();
-            ready = false;
-            rejectedRenderer = IntPtr.Zero;
-            status.Text = "Démarrage du récepteur…";
-            pin.Text = code;
-            retry.Visible = false;
-            timer.Start();
-        }
-        catch (Exception e)
-        {
-            string error = e.Message;
-            if (prepared)
-            {
-                if (child != null)
-                {
-                    if (await TryStop()) status.Text = error;
+                    setupRequired = true;
+                    status.Text = "Une préparation est nécessaire au premier lancement.";
+                    retry.Text = "&Préparer AirPlay";
+                    retry.Visible = true;
                     return;
                 }
-                ReleaseJob();
-                try { Restore(); } catch (Exception restoreError) { error += " " + restoreError.Message; }
+                string code = MakeCode();
+                bool audio = airPlayAudio.Checked;
+                await Task.Run(() =>
+                {
+                    if (File.Exists(MachineArgs)) throw new InvalidOperationException("Une configuration UxPlay est imposée dans ProgramData. Elle doit être gérée par l’administrateur.");
+                    var engines = Process.GetProcessesByName("uxplay-windows");
+                    try
+                    {
+                        if (engines.Any(p => !p.HasExited))
+                            throw new InvalidOperationException("UxPlay tourne déjà. Fais un clic droit sur son icône près de l’horloge, choisis Quitter, puis clique sur Réessayer.");
+                    }
+                    finally { foreach (var engine in engines) engine.Dispose(); }
+                    Restore();
+                    using (var svc = new ServiceController("Bonjour Service"))
+                        if (svc.Status != ServiceControllerStatus.Running) throw new InvalidOperationException("Le service Bonjour doit être démarré.");
+                    Directory.CreateDirectory(Path.GetDirectoryName(ArgsFile));
+                    string config = EngineArguments(code, audio);
+                    SaveRecovery(config);
+                    prepared = true;
+                    WriteFile(ArgsFile, Utf8.GetBytes(config));
+                    job = new EngineJob();
+                    child = Process.Start(new ProcessStartInfo(Engine) { WorkingDirectory = Path.GetDirectoryName(Engine), UseShellExecute = false });
+                    job.Attach(child);
+                });
+                startup.Restart();
+                ready = false;
+                rejectedRenderer = IntPtr.Zero;
+                status.Text = "Démarrage du récepteur…";
+                pin.Text = code;
+                retry.Visible = false;
+                timer.Start();
             }
-            status.Text = error;
-            retry.Visible = child == null;
+            catch (Exception e) { error = e.Message; }
+            // Framework's C# compiler cannot await inside a catch clause.
+            if (error != null)
+            {
+                if (prepared)
+                {
+                    if (child != null)
+                    {
+                        if (await TryStop()) status.Text = error;
+                        return;
+                    }
+                    ReleaseJob();
+                    try { Restore(); } catch (Exception restoreError) { error += " " + restoreError.Message; }
+                }
+                status.Text = error;
+                retry.Visible = child == null;
+            }
         }
         finally
         {
