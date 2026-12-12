@@ -1,0 +1,6 @@
+<gresources>
+  <gresource prefix="/io/github/SevenMyo/MyMirror">
+    <file alias="logo.svg">logo.svg</file>
+    <file alias="app-icon.svg">docs/brand/app-icon.svg</file>
+  </gresource>
+</gresources>
