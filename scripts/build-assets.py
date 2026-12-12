@@ -1,8 +1,6 @@
 """Generate every app icon from logo.svg (pip install -r scripts/requirements-assets.txt)."""
-import base64
 import io
 from pathlib import Path
-import re
 
 import cairosvg
 from PIL import Image
@@ -31,12 +29,4 @@ images = [Image.open(io.BytesIO(png(tile, size))).convert('RGBA') for size in si
 images[-1].save(ROOT / 'MyMirror.ico', format='ICO', sizes=[(s, s) for s in sizes],
                 append_images=images[:-1])
 
-linux = ROOT / 'linux/my_mirror.py'
-text = linux.read_text()
-for key, data in [('LOGO_PNG', png(source, 54)), ('ICON_PNG', png(tile, 64))]:
-    value = base64.b64encode(data).decode()
-    text, count = re.subn(r'^' + key + r' = ".*"$', key + ' = "' + value + '"', text, flags=re.M)
-    if count != 1:
-        raise ValueError('Missing unique generated constant: ' + key)
-linux.write_text(text)
-print('Generated SVG/PNG/ICO assets and embedded Linux icons from logo.svg')
+print('Generated SVG/PNG/ICO assets from logo.svg; CMake embeds the Linux resources')

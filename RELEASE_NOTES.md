@@ -1,3 +1,11 @@
+## Développement — Linux natif C++
+
+L’interface Linux et son installation passent à C++17/GTK 3. Python, Tcl/Tk et le lanceur Go ne sont plus nécessaires. Les paramètres AirPlay, l’audio et la fenêtre vidéo UxPlay sont conservés. Le récepteur fonctionne en arrière-plan avec des journaux limités à 8 Kio, un arrêt asynchrone et une reprise après panne. Windows reste en C#/WinForms. Voir [le guide Linux](linux/README.md) et [les mesures](docs/performance.md).
+
+Ces changements sont sur `main` ; les téléchargements 1.5.1 existants restent ceux décrits ci-dessous.
+
+## Version publiée 1.5.1
+
 My Mirror 1.5.1 adopte le logo **Écrans**, en noir et blanc : un écran et un téléphone aux contours arrondis.
 
 - Nouvelle icône Windows multi-résolution : exécutable, installateur, fenêtre, barre des tâches et zone de notification.

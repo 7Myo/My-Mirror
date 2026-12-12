@@ -36,7 +36,7 @@ Interface Windows 1.5.1 avec le nouveau logo **Écrans** en noir et blanc, ouver
   <img src="docs/screenshots/linux-home.png" width="440" alt="Accueil Linux de My Mirror avec le nouveau logo et le bouton Préparer AirPlay">
 </p>
 
-Interface Linux 1.5.1 avant la préparation d’AirPlay. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
+Interface Linux C++/GTK de développement, récepteur arrêté. Ces captures montrent les véritables interfaces, sans iPhone connecté. Les [sources du logo et les icônes](docs/brand/) sont disponibles dans le dépôt.
 
 ## Première connexion
 
@@ -69,7 +69,7 @@ My Mirror vérifie les nouvelles versions stables sur GitHub au lancement. Si **
 
 ## Linux
 
-Les améliorations de développement ajoutent une **installation native légère**, corrigent le démarrage avec UxPlay 1.68 sur Ubuntu 24.04 et gardent l’interface réactive pendant l’arrêt du moteur. Les tests avec le vrai moteur passent sur **Debian 13 et Ubuntu 24.04** sous Docker/Xvfb. Consulte le [guide d’installation](linux/README.md) et le [rapport de validation](docs/linux-validation.md) pour les commandes, les mesures et les limites. Ces correctifs ne sont pas encore dans les téléchargements 1.5.1 ci-dessous.
+Les sources de `main` utilisent désormais **C++17/GTK 3 sur Linux**, avec installation intégrée et tests natifs, sans dépendance d’exécution Python, Tcl/Tk ou Go. Windows conserve C#/WinForms. Consulte le [guide Linux](linux/README.md) et les [mesures de performances](docs/performance.md). **Les téléchargements 1.5.1 ci-dessous conservent l’ancienne interface Python : la migration nécessite une nouvelle construction.**
 
 Deux formats sont disponibles dans la même release **1.5.1** :
 
@@ -88,7 +88,7 @@ Les pistes **Lin**, **Sauge** et **Encre** ont été étudiées ; l’interface 
 
 ## Compilation et vérifications
 
-Les sources de développement améliorent aussi la réactivité du lanceur Windows et Linux : opérations lentes en arrière-plan, arrêt sans bloquer l’interface et suppression d’un lancement Python redondant. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
+Les sources de développement améliorent aussi la réactivité du lanceur Windows et remplacent l’interface Python Linux par une application native C++/GTK. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
 
 Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :
 
@@ -101,10 +101,10 @@ Pour produire l’installateur, installe [Inno Setup 6](https://jrsoftware.org/i
 [GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/release.yml) compile Windows et Linux, vérifie l’installation et la désinstallation Windows, la cible du raccourci Démarrer, les permissions nécessaires aux mises à jour et les régressions Linux. Le workflow [Captures](https://github.com/7Myo/My-Mirror/actions/workflows/screenshots.yml) renouvelle les images depuis les interfaces Windows et Linux. Les scripts sont dans [scripts/](scripts/).
 
 ```sh
-python3 -m unittest discover -s tests -v
+sh scripts/check-linux.sh
 ```
 
-Ces vérifications ne remplacent pas un essai de recopie depuis un iPhone réel. L’indexation par la recherche Windows et la réception vidéo/audio doivent encore être vérifiées sur le matériel concerné. Les tests natifs Debian/Ubuntu de la branche sont décrits dans le [rapport Linux](docs/linux-validation.md) ; les autres distributions et bureaux physiques restent à tester.
+Ces vérifications ne remplacent pas un essai de recopie depuis un iPhone réel. L’indexation par la recherche Windows et la réception vidéo/audio doivent encore être vérifiées sur le matériel concerné. Les tests natifs et les mesures de la migration sont décrits dans le [rapport actuel](docs/performance.md) ; les autres distributions et bureaux physiques restent à tester.
 
 ## Fonctionnement et licences
 

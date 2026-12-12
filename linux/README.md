@@ -1,169 +1,107 @@
-# My Mirror pour Linux
+# My Mirror pour Linux — C++/GTK
 
-My Mirror utilise UxPlay pour recevoir AirPlay, avec une petite interface Python/Tkinter. Le nom du récepteur est **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée. Fermer l’accueil arrête le moteur.
+Les sources actuelles utilisent **C++17 et GTK 3**, avec UxPlay/GStreamer pour AirPlay. L’application et son installation fonctionnent sans Python, Tcl/Tk, Go ou navigateur embarqué. Le nom du récepteur reste **My-Mirror**, le son est activé par défaut et la vidéo s’ouvre dans une fenêtre séparée.
 
-## Quel format choisir ?
+**La migration est sur `main`. Les téléchargements 1.5.1 existants utilisent encore l’ancienne interface Python.** Une nouvelle construction est nécessaire pour bénéficier de la version native.
 
-| Besoin | Format conseillé | Espace occupé |
-| --- | --- | --- |
-| Installation légère sur Debian/Ubuntu, Python déjà présent | Installation native ci-dessous | Environ 18 Kio de fichiers My Mirror, plus les dépendances système manquantes. |
-| Installation commune aux distributions, sans gérer Python et les codecs | Flatpak | Plus volumineux au premier téléchargement ; son runtime peut être partagé avec d’autres applications. |
-| NixOS | Paquet Nix | Dépendances gérées par Nix. |
-| Exécutable direct | Lanceur Go | Environ 1,7 Mio, avec Python/Tkinter et UxPlay du système. |
-
-**Les corrections décrites ici sont intégrées à `main`, pas encore dans les téléchargements 1.5.1.** Les [releases publiées](https://github.com/7Myo/My-Mirror/releases/latest) restent disponibles. Ne réinstalle pas un ancien binaire en pensant recevoir les nouveaux correctifs.
-
-## Installation native légère — Debian et Ubuntu
-
-Sur Debian 13 et Ubuntu 24.04, installe les dépendances depuis les dépôts de ta distribution :
+## Construire sur Debian et Ubuntu
 
 ```sh
 sudo apt update
-sudo apt install --no-install-recommends git python3 python3-tk uxplay avahi-daemon \
-  gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+sudo apt install --no-install-recommends git cmake g++ pkg-config libgtk-3-dev librsvg2-common \
+  uxplay avahi-daemon gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
   gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl gstreamer1.0-x
 sudo systemctl enable --now avahi-daemon
-```
 
-Depuis le dépôt contenant les correctifs :
-
-```sh
-git clone --branch main https://github.com/7Myo/My-Mirror.git
+git clone https://github.com/7Myo/My-Mirror.git
 cd My-Mirror
-python3 linux/install.py
+cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
+cmake --build linux/build -j2
+./linux/build/my-mirror --version
+./linux/build/my-mirror
 ```
 
-Ouvre **My Mirror** depuis le menu des applications. Tu peux aussi exécuter `~/.local/bin/my-mirror`, même si ce dossier n’est pas dans ton PATH. L’installation de l’application ne demande pas les droits administrateur.
+GTK 3 prend en charge X11 et Wayland. Les tests utilisent Xvfb ; les bureaux physiques, les pilotes GPU, HiDPI et Wayland doivent encore être vérifiés. Pour distribuer le binaire sur des systèmes plus anciens que celui de compilation, reconstruis sur une base compatible ou utilise Flatpak.
 
-Le script copie uniquement l’interface, le logo et les fichiers de lancement. Il réutilise Python/Tkinter et UxPlay, sans environnement Python privé, navigateur embarqué ou nouvelle bibliothèque graphique. Les données vont dans `$XDG_DATA_HOME` (par défaut `~/.local/share`) et le lanceur dans `~/.local/bin`.
+## Installer pour ton compte
 
-Pour mettre à jour : quitte My Mirror, actualise le dépôt avec `git pull --ff-only`, puis relance `python3 linux/install.py`.
-
-Pour désinstaller, depuis le dépôt :
+Après la construction :
 
 ```sh
-python3 linux/install.py --uninstall
+./linux/build/my-mirror --install
 ```
 
-Les fichiers propres à l’application sont supprimés. Les dépendances partagées, les fichiers ajoutés par l’utilisateur et les données de Flatpak restent en place. `--prefix /chemin/absolu` permet une installation dans un autre dossier ; utilise le même argument à la désinstallation.
+Ouvre **My Mirror** depuis le menu des applications ou `~/.local/bin/my-mirror`. Le binaire installe lui-même son icône et son entrée de menu, sans script Python ni droits administrateur. Les données respectent `$XDG_DATA_HOME`, et `--prefix /chemin/absolu` permet un autre emplacement.
 
-Pour essayer sans installer : `python3 linux/my_mirror.py`. Les raccourcis **Alt+C** (code) et **Alt+S** (son) sont disponibles. Changer le son redémarre AirPlay : reconnecte l’iPhone avec le nouveau code.
+Pour mettre à jour : quitte l’application, lance `git pull --ff-only`, reconstruis, puis relance `--install`. Le remplacement du binaire est atomique. L’ancien fichier `my_mirror.py` est supprimé lors de la migration d’une installation native ; les fichiers ajoutés par l’utilisateur sont conservés.
 
-## Distributions et sessions graphiques
+Pour désinstaller :
 
-| Distribution | Chemin proposé | Validation de cette branche |
-| --- | --- | --- |
-| Debian 13 | Natif ou Flatpak | Natif testé dans Docker avec Xvfb et UxPlay des dépôts. |
-| Ubuntu 24.04 LTS | Natif ou Flatpak | Même test réel ; démarrage corrigé avec UxPlay 1.68. |
-| Linux Mint 22, Pop!_OS sur base Ubuntu 24.04 | Natif avec les paquets disponibles, sinon Flatpak | Non testés ici. Une base commune ne garantit pas le fonctionnement du bureau. |
-| Autres Ubuntu LTS et Debian | Flatpak, ou paquets système si disponibles | Non testés ici ; les versions d’UxPlay et des codecs varient. |
-| Fedora | Flatpak + Avahi sur l’hôte | Non testé ici ; évite d’imposer des dépôts de codecs tiers pour le lanceur natif. |
-| openSUSE | Flatpak + Avahi sur l’hôte | Non testé ici. |
-| Arch et dérivées | Flatpak, ou UxPlay depuis l’AUR | Non testés ici. |
-| NixOS | Paquet Nix + service Avahi | Définition existante, construction non testée ici. |
+```sh
+~/.local/bin/my-mirror --uninstall
+# Avec un emplacement personnalisé :
+./linux/build/my-mirror --uninstall --prefix /chemin/absolu
+```
 
-Tk 8.6 utilise X11. Sous Wayland, **XWayland doit être disponible pour l’accueil**, même si GStreamer peut afficher la vidéo via Wayland. Les tests Xvfb ne valident pas GNOME, KDE, Cinnamon, les pilotes GPU, les écrans HiDPI ou les sessions Wayland physiques.
+Seuls les fichiers de l’application sont supprimés. Les dépendances système partagées restent installées. L’installation standard CMake est également disponible : `cmake --install linux/build --prefix /chemin` ; conserve alors le manifeste CMake pour gérer ses fichiers.
+
+## Utilisation
+
+Sur l’iPhone, ouvre **Centre de contrôle → Recopie de l’écran → My-Mirror**, puis saisis le code affiché. **Alt+C** accède au code copiable et **Alt+S** change le son. Changer le son redémarre le moteur et impose une reconnexion avec le nouveau code.
+
+Fermer l’accueil arrête le moteur sans figer la fenêtre. Un moteur qui ignore SIGTERM reçoit SIGKILL après deux secondes. Les journaux sont drainés sans bloquer l’interface et limités aux derniers 8 Kio. Les erreurs s’affichent dans l’accueil, avec des détails copiables ; **Réessayer** permet la reprise.
+
+Le bouton **Préparer AirPlay** peut installer les dépendances sur les systèmes utilisant apt et Polkit. Les autres distributions utilisent leur gestionnaire de paquets. Seule la préparation des dépendances peut demander des droits administrateur.
 
 ## Flatpak
 
-Le [paquet 1.5.1](https://github.com/7Myo/My-Mirror/releases/download/v1.5.1/MyMirror-Linux-x86_64.flatpak) inclut Python, Tcl/Tk, UxPlay et les bibliothèques nécessaires. Il conserve le comportement de la version publiée ; les corrections de cette branche nécessitent une nouvelle construction.
+La nouvelle définition ne construit plus Python, Tcl ou Tk. Elle utilise GTK fourni par GNOME 51 et inclut le binaire C++, UxPlay et les dépendances AirPlay nécessaires. Sur l’hôte, installe Flatpak et active Avahi avec ton gestionnaire de paquets.
 
-Prépare Flatpak et Avahi sur l’hôte :
-
-```sh
-# Debian / Ubuntu / distributions compatibles apt
-sudo apt install flatpak avahi-daemon
-sudo systemctl enable --now avahi-daemon
-
-# Fedora
-sudo dnf install flatpak avahi
-sudo systemctl enable --now avahi-daemon
-
-# openSUSE
-sudo zypper install flatpak avahi
-sudo systemctl enable --now avahi-daemon
-
-# Arch
-sudo pacman -Syu flatpak avahi
-sudo systemctl enable --now avahi-daemon
-```
-
-Exécute uniquement le groupe de commandes de ta distribution. Si Flatpak est déjà installé, conserve son installation existante.
+Pour construire, avec Flatpak Builder et Flathub disponibles :
 
 ```sh
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user ./MyMirror-Linux-x86_64.flatpak
+sh linux/flatpak/build.sh
+flatpak install --user ./linux/flatpak/MyMirror-Linux-x86_64.flatpak
 flatpak run io.github.SevenMyo.MyMirror
 ```
 
-Pour mettre à jour avec un nouveau fichier publié, relance `flatpak install --user ./MyMirror-Linux-x86_64.flatpak`. Pour désinstaller :
+Pour désinstaller : `flatpak uninstall --user io.github.SevenMyo.MyMirror`. Les [artefacts GitHub Actions](https://github.com/7Myo/My-Mirror/actions/workflows/linux.yml) contiennent les constructions de développement ; ils ne remplacent pas automatiquement la release stable.
 
-```sh
-flatpak uninstall --user io.github.SevenMyo.MyMirror
-```
+## Autres distributions et Nix
 
-La construction de développement utilise GNOME 51 et enlève les en-têtes, bibliothèques statiques, manuels et sources Tcl utilisés pendant la compilation. Elle conserve les bibliothèques partagées, ressources Tk et codecs. Le paquet reconstruit et testé en CI pèse **26,7 Mo**, contre 38,3 Mo pour celui de la release 1.5.1, hors runtime partagé. Il est disponible dans les [artefacts de validation](https://github.com/7Myo/My-Mirror/actions/runs/48794888971), sans remplacer le téléchargement stable. Le [rapport](../docs/linux-validation.md#flatpak-reconstruit-et-installé) détaille les mesures et leurs limites.
+| Système | Dépendances et méthode |
+| --- | --- |
+| Debian 13 / Ubuntu 24.04 | Construction et installation natives ci-dessus ; tests automatisés avec UxPlay de la distribution. |
+| Mint / dérivées Ubuntu | Même méthode si les paquets existent ; bureau non validé séparément. |
+| Arch | `base-devel cmake pkgconf gtk3 avahi gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav`, puis UxPlay via la méthode de ton choix. |
+| Fedora / openSUSE | Flatpak, ou construction avec CMake, GCC/Clang, les fichiers de développement GTK 3 et UxPlay. Non validés ici. |
+| NixOS | Définition `linux/package.nix` native, disponible avec `nix build .` et `nix run .`. Construction Nix non vérifiée dans cet environnement. |
 
-Pour construire : `sh linux/flatpak/build.sh`, avec Flatpak Builder et Flathub disponibles sur Linux x86_64. Le workflow [Build Linux Flatpak](../.github/workflows/linux.yml) construit, installe et lance le moteur dans le bac à sable sur les pull requests concernées.
-
-## Arch en natif
-
-```sh
-sudo pacman -Syu --needed python tk avahi gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav
-```
-
-Installe ensuite UxPlay depuis l’AUR avec ta méthode habituelle, après lecture du paquet ; le lanceur n’installe pas d’assistant AUR. Active `avahi-daemon`, puis exécute `python3 linux/install.py` depuis le dépôt.
-
-## Nix et NixOS
-
-Depuis le dépôt, `nix run .` lance l’application et `nix build .` construit le paquet. Les cibles déclarées sont x86_64 et aarch64. Sur NixOS :
-
-```nix
-services.flatpak.enable = true; # seulement si tu choisis Flatpak
-services.avahi = {
-  enable = true;
-  publish.enable = true;
-  publish.userServices = true;
-  openFirewall = true;
-};
-networking.firewall.allowedTCPPorts = [ 7010 7011 7012 ];
-networking.firewall.allowedUDPPorts = [ 7010 7011 7012 ];
-```
-
-Applique ensuite la configuration avec `sudo nixos-rebuild switch`.
+Sur NixOS, active Avahi avec `services.avahi.enable = true; services.avahi.publish.enable = true; services.avahi.publish.userServices = true; services.avahi.openFirewall = true;` et ouvre les ports AirPlay ci-dessous sur le réseau de confiance.
 
 ## Réseau et dépannage
 
-L’iPhone et le PC doivent partager le même réseau local. Le pare-feu doit permettre mDNS (**UDP 5353**) et AirPlay (**TCP/UDP 7010–7012**) sur le réseau de confiance. Ne désactive pas le pare-feu globalement. Les réseaux invités, l’isolation Wi-Fi et certains VPN peuvent empêcher la découverte.
+L’iPhone et le PC doivent partager le même réseau local. Autorise mDNS (**UDP 5353**) et AirPlay (**TCP/UDP 7010–7012**) sur le réseau de confiance. Les réseaux invités, l’isolation Wi-Fi et certains VPN peuvent bloquer la découverte.
 
 | Symptôme | Vérification |
 | --- | --- |
-| Impossible d’ouvrir l’interface | Lance depuis une session graphique ; installe Tkinter et XWayland si nécessaire. |
-| Le moteur s’arrête au démarrage | Le message affiche la fin du journal. Vérifie Avahi, les plugins GStreamer et les autres récepteurs utilisant les ports. |
-| Aucun port AirPlay ne répond | My Mirror attend au maximum 15 s, puis arrête le moteur et propose de réessayer. Vérifie le service Avahi et les ports. |
-| Le bouton de préparation ne peut pas installer les dépendances | Utilise les commandes de ta distribution ci-dessus. L’installation intégrée nécessite apt et un agent Polkit (`pkexec`). |
-| Le code change après le changement de son | C’est un redémarrage du récepteur ; reconnecte l’iPhone. |
-| Un récepteur refuse de s’arrêter | L’interface continue à répondre ; le moteur reçoit SIGTERM, puis SIGKILL après 2 s si nécessaire. |
+| L’interface ne s’ouvre pas | Session graphique, GTK 3 et bibliothèques correspondant au système de compilation. |
+| Récepteur absent sur l’iPhone | Avahi actif, réseau commun et pare-feu. |
+| Échec de démarrage | Consulte les détails du moteur ; vérifie les plugins GStreamer et les autres récepteurs. |
+| Aucun port AirPlay ne répond | Le délai de démarrage est limité à 15 s, puis le moteur est arrêté. Vérifie Avahi avant de réessayer. |
+| Code changé après modification du son | Reconnecte l’iPhone avec le nouveau code. |
 
-Les journaux du moteur sont drainés en continu et limités à **8 Kio en mémoire**. Aucun journal moteur ne grossit sur disque. Un récepteur prêt est surveillé une fois par seconde ; la vérification de ses sockets s’arrête après confirmation du démarrage. La sélection du décodeur vidéo reste automatique dans GStreamer pour bénéficier du matériel disponible.
-
-## Compilation et tests
-
-Le binaire direct est facultatif. Avec Go 1.24 ou plus récent :
+## Tests et mesures
 
 ```sh
-cd linux
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o MyMirror-Linux-x86_64 .
-./MyMirror-Linux-x86_64 --version
+sudo apt install xvfb xauth
+sh scripts/check-linux.sh
+# Avec UxPlay, ses codecs et Avahi actif :
+sh scripts/check-linux.sh --real
+# Mesures locales sans flux vidéo :
+xvfb-run -a linux/build/benchmark-ui
 ```
 
-Il inclut le script, mais utilise Python/Tkinter et UxPlay du système. `linux/build.ps1` permet aussi de le produire depuis Windows.
+CTest couvre les codes de connexion, les options audio, les sockets IPv4/IPv6 appartenant au moteur, les journaux bornés, les pannes, les délais de démarrage, l’annulation des anciennes vérifications, l’arrêt forcé, la fermeture pendant un redémarrage et l’installation/désinstallation. Le [rapport de performances](../docs/performance.md) donne les mesures et leurs limites.
 
-```sh
-python3 -m unittest discover -s tests -v
-# Avec UxPlay, Avahi et un affichage X11 de test disponibles :
-xvfb-run -a python3 linux/flatpak/smoke_test.py
-xvfb-run -a python3 scripts/check-linux-responsiveness.py
-```
-
-Les tests automatisés couvrent installation/réinstallation/désinstallation, chemins contenant des espaces, isolation des sockets du récepteur, limites des journaux, reprise après crash, audio et arrêt forcé sans bloquer Tk. Le [rapport de validation](../docs/linux-validation.md) contient les mesures et les limites, ainsi que les captures réelles.
+Depuis Windows, `linux/build.ps1` utilise WSL et les mêmes dépendances Linux. Windows lui-même conserve le lanceur C#/WinForms, compilé avec `build.ps1` à la racine.

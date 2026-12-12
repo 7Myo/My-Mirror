@@ -28,7 +28,7 @@ Lin et son pendant sombre Encre étaient les pistes recommandées ; Sauge privil
 
 Ces maquettes HTML sont un support de comparaison. Leur présence n’ajoute aucune dépendance au lanceur Linux ou Windows : elles ne sont incluses ni par Go, ni par Flatpak, ni par le paquet Nix.
 
-Une éventuelle adaptation conserverait les interfaces existantes : C#/WinForms sur Windows et Tkinter sur Linux, polices du système, surfaces simples et logo déjà embarqué. Pas d’animation permanente ni de flou en arrière-plan. Les commandes restent accessibles au clavier, et les états sont écrits plutôt que communiqués uniquement par une couleur. Le thème à contraste élevé de Windows doit continuer à prévaloir.
+Une éventuelle adaptation conserverait les interfaces existantes : C#/WinForms sur Windows et C++/GTK sur Linux, polices du système, surfaces simples et logo déjà embarqué. Pas d’animation permanente ni de flou en arrière-plan. Les commandes restent accessibles au clavier, et les états sont écrits plutôt que communiqués uniquement par une couleur. Le thème à contraste élevé de Windows doit continuer à prévaloir.
 
 Les maquettes n’ajoutent pas de réglage vidéo ni de promesse de performance. Sous Linux, la vidéo resterait dans la fenêtre UxPlay ; sous Windows, le comportement d’intégration existant pourrait être conservé. Le changement de son continue à nécessiter une reconnexion.
 

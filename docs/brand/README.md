@@ -9,7 +9,7 @@ Logo choisi : **Écrans**, en noir et blanc. Un écran et un téléphone aux con
 
 ![Icône My Mirror](app-icon.png)
 
-Les icônes Linux sont embarquées dans l’interface pour que le lanceur Go et le script Python puissent fonctionner sans fichier image supplémentaire. Flatpak et Nix utilisent la même icône SVG pour le menu des applications.
+Les images PNG de Linux sont embarquées dans l’exécutable C++ grâce aux ressources GLib, sans fichier image externe à fournir au lancement. Flatpak et Nix utilisent la même icône SVG pour le menu des applications.
 
 Pour régénérer les fichiers depuis `logo.svg`, utilise Python avec Cairo installé sur le système :
 

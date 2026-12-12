@@ -1,42 +1,76 @@
-# Réactivité du lanceur
+# Migration native et performances
 
-Ces changements concernent les sources de développement. Ils ne remplacent pas les téléchargements 1.5.1.
+La version de développement utilise **C++17/GTK 3 sur Linux** et **C#/WinForms sur Windows**. Python, Tcl/Tk et le lanceur Go ont été retirés de l’application Linux, de son installation et des modules Flatpak. Quelques outils facultatifs de génération graphique et de maquette restent en Python ; ils ne sont ni lancés ni embarqués par l’application.
 
-## Windows
+## Choix technique
 
-- La recherche des prérequis, les accès aux paramètres et le lancement du moteur passent dans un worker. Les messages et les contrôles WinForms restent sur le fil de l’interface.
-- L’arrêt attend la fin du processus dans un worker, avec la même limite de 3 secondes. La fenêtre continue à traiter ses événements. Une fermeture demandée pendant un arrêt est mémorisée ; le changement de son ne peut pas lancer un second moteur pendant cette opération.
-- La recherche des sockets au démarrage et le calcul SHA-256 des mises à jour passent également en arrière-plan. La vérification d’intégrité reste obligatoire.
-- Le compilateur C# active `/optimize+`.
+| Solution | Conséquence pour cette application |
+| --- | --- |
+| C++17 + GTK 3 | Binaire natif compact, absence de GC et d’interpréteur, accès direct à GLib/GIO et aux bibliothèques du bureau. GTK est déjà présent dans le runtime GNOME de Flatpak. Solution retenue pour Linux. |
+| Rust + GTK | Bon choix de sécurité mémoire ; même coût des bibliothèques graphiques. Apporterait une nouvelle chaîne Cargo et ses dépendances pour ce petit contrôleur de processus. |
+| C# sur Linux | Réutilisation partielle du langage Windows, avec un runtime .NET et une interface graphique à ajouter. WinForms reste adapté à la version Windows existante. |
 
-## Linux
+Le choix tient compte de la taille à distribuer, des dépendances et de la maintenance. La sécurité du nouveau code C++ repose sur les objets RAII, les API GLib, des journaux bornés, les tests de cycle de vie et les contrôles par sanitizers. Les tests n’établissent pas un classement universel des langages.
 
-- Le lanceur Go remplace directement son processus par Python. La vérification Tkinter utilise ce même interpréteur, avec le message de dépendance manquante conservé. Un lancement de Python et un import de Tkinter supplémentaires sont supprimés à chaque ouverture.
-- Les sockets du processus UxPlay sont inspectés par un worker, toutes les 200 ms pendant le démarrage. La lecture des tables `/proc` est progressive, avec arrêt dès le socket trouvé. La vérification cesse dès que le récepteur est prêt, ou quand son arrêt est demandé.
-- Chaque démarrage possède sa propre vérification : un ancien résultat ne peut pas annoncer le nouveau moteur comme prêt.
-- L’arrêt et la préparation remplacent immédiatement le prochain rappel de surveillance par un rappel à 50 ms. Leur résultat n’attend plus le prochain rappel de repos, qui pouvait être distant d’une seconde. Un seul rappel est programmé à la fois. Au repos, le contrôle du processus reste limité à une fois par seconde.
+UxPlay/GStreamer effectue déjà le décodage vidéo en code natif. La cible de 60 images/s, le rendu Direct3D 11 Windows et la sélection automatique du décodeur Linux sont conservés. Une mesure de débit ou de latence AirPlay demande un iPhone et un réseau réels.
 
-## Choix des langages et vidéo
+## Mesures comparatives
 
-C#/WinForms et Python/Tkinter sont conservés pour garder les interfaces natives légères et leurs formats d’installation. Le petit exécutable Go est un lanceur facultatif, sans processus Go résident après son remplacement par Python. Réécrire ces interfaces dans un autre langage n’accélérerait pas à elle seule le décodage vidéo.
+Mesures locales sur Ubuntu 24.04 dans un conteneur, sous le même serveur Xvfb, avec le vrai UxPlay et Avahi, sans flux vidéo. Trois essais alternés par version, construction C++ Release avec LTO. La référence Python provient du commit `7d946b0`, avant migration.
 
-UxPlay et GStreamer effectuent déjà le traitement vidéo en code natif. La cible de 60 images/s, le rendu Direct3D 11 sur Windows et la sélection automatique du décodeur sur Linux sont conservés. Le débit réel et la latence AirPlay nécessitent un iPhone et un réseau réels ; les tests du lanceur ne mesurent pas ces performances.
+| Mesure | Python/Tkinter | C++/GTK |
+| --- | ---: | ---: |
+| Temps médian du début du programme au récepteur prêt | 367,5 ms | 277,3 ms |
+| RSS médiane du lanceur prêt | 30 840 Kio | 36 700 Kio |
+| CPU médian du lanceur pendant 3 s de repos | 0,351 % | 0,113 % |
+| Exécutable direct à distribuer | 1 749 176 octets (ancien lanceur Go) | 109 008 octets (C++ après strip) |
 
-## Vérification
+Dans ces essais, le récepteur est prêt environ **25 % plus vite** et l’exécutable direct est environ **94 % plus petit**. GTK utilise environ **5,7 Mio de RSS supplémentaires** par rapport à Tkinter. Les bibliothèques système partagées sont à compter séparément de la taille de l’exécutable ; l’ancien script Python seul était plus petit que le nouveau binaire. Les RSS comptabilisent aussi des pages partagées. Les mesures CPU sur trois secondes sont courtes et bruitées. Ces résultats ne prédisent ni tous les bureaux ni le décodage vidéo.
+
+Une première version GTK chargeait le pilote logiciel Mesa/LLVM pour initialiser OpenGL et utilisait environ 90 Mio de RSS. L’accueil ne contient aucun rendu GL : son initialisation est maintenant désactivée par défaut uniquement pendant l’ouverture de GTK, en respectant un choix explicite de l’utilisateur. L’environnement d’origine est rétabli avant de lancer UxPlay ; le moteur conserve ses options et son accélération graphique.
+
+Pour reproduire la mesure actuelle :
 
 ```sh
-python3 -m unittest discover -s tests -v
-xvfb-run -a python3 scripts/check-linux-responsiveness.py
-# Avec UxPlay, Avahi et les codecs installés :
-xvfb-run -a python3 linux/flatpak/smoke_test.py
+cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
+cmake --build linux/build -j2
+xvfb-run -a linux/build/benchmark-ui
 ```
 
-Le test de réactivité simule une inspection des sockets prenant 350 ms et vérifie que Tk continue de traiter ses événements. Il mesure aussi une fermeture demandée juste après un rappel de repos, puis l’arrêt forcé d’un processus ignorant SIGTERM.
+L’outil mesure le début de son programme, la disponibilité des sockets du moteur, son CPU de repos et les RSS dans `/proc`. L’initialisation du chargeur dynamique précède son chronomètre. L’instrumentation Python utilisée pour la comparaison est extérieure au produit.
 
-Sur Windows, après `build.ps1` :
+## Réactivité et validations
 
-```powershell
-powershell.exe -NoProfile -STA -File .\scripts\check-windows-responsiveness.ps1
+Le moteur C++ utilise GSubprocess pour le démarrage, l’attente de fin et la lecture non bloquante des journaux. La vérification progressive des sockets appartient à un worker, uniquement pendant le démarrage. Chaque tentative a sa génération et son annulation. Aucun rappel périodique n’est nécessaire après disponibilité du récepteur. Les journaux retiennent au plus 8 Kio et chaque passage dans la boucle graphique limite le volume lu pour qu’un moteur bavard ne monopolise pas l’interface.
+
+Les tests CTest valident :
+
+- codes de connexion aléatoires et arguments audio compatibles UxPlay 1.68 ;
+- appartenance des sockets IPv4/IPv6 au bon processus ;
+- démarrage raté, panne avec un million d’octets de journal, reprise et diagnostic final ;
+- attente d’un port limitée à 15 s, annulation et refus des doubles lancements ;
+- arrêt sans bloquer l’interface, escalade SIGKILL et récupération du processus ;
+- événements GTK pendant une inspection simulée de 350 ms et un arrêt forcé ;
+- fermeture pendant un redémarrage audio sans relancer un moteur ;
+- installation, remplacement de l’exécutable en cours d’exécution, chemins complexes, XDG, migration et désinstallation conservant les fichiers utilisateur.
+
+Le test de l’interface avec UxPlay 1.68 réel a réussi localement : démarrage, son, panne/reprise et fermeture. Dans une exécution, 121 événements ont été traités avec un intervalle maximal de 38,7 ms. C’est une observation du lanceur sans connexion iPhone, pas une mesure de fluidité vidéo.
+
+```sh
+sh scripts/check-linux.sh
+sh scripts/check-linux.sh --real
+# Contrôles supplémentaires du code C++ :
+cmake -S linux -B linux/build-sanitize -DCMAKE_BUILD_TYPE=Debug -DMIRROR_SANITIZE=ON
+cmake --build linux/build-sanitize -j2
+ASAN_OPTIONS=detect_leaks=0 ctest --test-dir linux/build-sanitize --output-on-failure
 ```
 
-Ce test exerce dix arrêts de processus réels, la désactivation du son pendant l’arrêt et la fermeture avant la reprise de la continuation WinForms. Il fait partie de la validation Windows dans GitHub Actions.
+La détection de fuites est désactivée dans cette dernière commande pour les caches persistants des bibliothèques graphiques ; AddressSanitizer et UndefinedBehaviorSanitizer continuent de contrôler les accès mémoire et les comportements indéfinis.
+
+## Windows et distribution
+
+Les opérations lentes du lanceur Windows restent en arrière-plan : prérequis, lancement, arrêt, recherche de sockets et SHA-256 des mises à jour. La compilation active `/optimize+` et conserve le compilateur .NET Framework. `scripts/check-windows-responsiveness.ps1` exerce dix arrêts avec fermeture pendant l’opération et contrôle du son désactivé ; les tests d’installation/désinstallation sont conservés.
+
+Les workflows construisent Windows, le binaire C++ Linux et Flatpak. La définition Nix a été adaptée mais sa construction n’est pas validée dans cet environnement. Les sessions Wayland physiques, HiDPI, GPU réels et la recopie iPhone restent à tester. Les anciens résultats Python sont archivés dans [le rapport historique](linux-validation.md).
+
+Ces changements modifient les sources sur `main`, sans remplacer les fichiers de la release 1.5.1.
