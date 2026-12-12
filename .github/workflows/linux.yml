@@ -19,6 +19,9 @@ on:
       - "logo.svg"
       - "docs/brand/**"
       - "LICENSE"
+concurrency:
+  group: flatpak-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -50,10 +53,10 @@ jobs:
       - name: Install and check application
         run: |
           flatpak install --user --noninteractive linux/flatpak/MyMirror-Linux-x86_64.flatpak
-          flatpak run --command=sh io.github.SevenMyo.MyMirror -c 'test ! -d /app/include && test ! -d /app/share/tcl-build'
-          dbus-run-session -- xvfb-run -a flatpak run --command=python3 io.github.SevenMyo.MyMirror -c "import tkinter; r=tkinter.Tk(); r.update(); r.destroy(); print('Tk GUI OK')"
+          flatpak run --command=sh io.github.SevenMyo.MyMirror -c 'test ! -d /app/include && test ! -e /app/bin/python3 && test ! -e /app/share/my-mirror/my_mirror.py'
+          flatpak run io.github.SevenMyo.MyMirror --version
           flatpak run --command=uxplay io.github.SevenMyo.MyMirror -h
-          dbus-run-session -- xvfb-run -a flatpak run --command=python3 io.github.SevenMyo.MyMirror /app/share/my-mirror/smoke_test.py
+          dbus-run-session -- xvfb-run -a flatpak run --command=/app/libexec/my-mirror/smoke-test io.github.SevenMyo.MyMirror --real
       - uses: actions/cache/save@v4
         if: always() && steps.cache.outputs.cache-hit != 'true'
         with:

@@ -15,59 +15,6 @@
   ],
   "modules": [
     {
-      "name": "tcl",
-      "buildsystem": "simple",
-      "build-commands": [
-        "cd unix && ./configure --prefix=/app --enable-threads && make -j${FLATPAK_BUILDER_N_JOBS} && make install && chmod u+w /app/lib/libtcl8.6.so",
-        "mkdir -p /app/share/tcl-build && cp -r generic unix doc /app/share/tcl-build/",
-        "sed -i 's|/run/build/tcl|/app/share/tcl-build|g' /app/lib/tclConfig.sh"
-      ],
-      "sources": [
-        {
-          "type": "git",
-          "url": "https://github.com/tcltk/tcl.git",
-          "commit": "874e4fe4264a40c00c4db5115afba9600f9f368d"
-        }
-      ]
-    },
-    {
-      "name": "tk",
-      "buildsystem": "simple",
-      "build-commands": [
-        "cd unix && ./configure --prefix=/app --with-tcl=/app/lib && make -j${FLATPAK_BUILDER_N_JOBS} && make install && chmod u+w /app/lib/libtk8.6.so"
-      ],
-      "sources": [
-        {
-          "type": "git",
-          "url": "https://github.com/tcltk/tk.git",
-          "commit": "9ce7ed45cf35f91e8d77a0d295069f4e9af297f4"
-        }
-      ]
-    },
-    {
-      "name": "python",
-      "buildsystem": "simple",
-      "build-commands": [
-        "./configure --prefix=/app --enable-shared --with-ensurepip=no --disable-test-modules",
-        "make -j${FLATPAK_BUILDER_N_JOBS}",
-        "make install"
-      ],
-      "build-options": {
-        "env": {
-          "TCLTK_CFLAGS": "-I/app/include",
-          "TCLTK_LIBS": "-L/app/lib -ltk8.6 -ltcl8.6",
-          "LD_LIBRARY_PATH": "/app/lib"
-        }
-      },
-      "sources": [
-        {
-          "type": "git",
-          "url": "https://github.com/python/cpython.git",
-          "commit": "2c2462afc5d978d31f3d073001fc202d269917ff"
-        }
-      ]
-    },
-    {
       "name": "avahi",
       "buildsystem": "autotools",
       "config-opts": [
@@ -127,39 +74,117 @@
     },
     {
       "name": "my-mirror",
-      "buildsystem": "simple",
-      "build-commands": [
-        "install -Dm644 my_mirror.py /app/share/my-mirror/my_mirror.py",
-        "install -Dm755 my-mirror /app/bin/my-mirror",
-        "install -Dm644 io.github.SevenMyo.MyMirror.desktop /app/share/applications/io.github.SevenMyo.MyMirror.desktop",
-        "install -Dm644 app-icon.svg /app/share/icons/hicolor/scalable/apps/io.github.SevenMyo.MyMirror.svg",
-        "install -Dm644 LICENSE /app/share/licenses/my-mirror/LICENSE",
-        "install -Dm644 smoke_test.py /app/share/my-mirror/smoke_test.py"
+      "buildsystem": "cmake-ninja",
+      "subdir": "linux",
+      "config-opts": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DMIRROR_INSTALL_CHECKS=ON"
       ],
       "sources": [
         {
           "type": "file",
-          "path": "../my_mirror.py"
+          "path": "../native/app.cpp",
+          "dest": "linux/native"
         },
         {
           "type": "file",
-          "path": "my-mirror"
+          "path": "../native/app.hpp",
+          "dest": "linux/native"
         },
         {
           "type": "file",
-          "path": "io.github.SevenMyo.MyMirror.desktop"
+          "path": "../native/core.cpp",
+          "dest": "linux/native"
         },
         {
           "type": "file",
-          "path": "../../docs/brand/app-icon.svg"
+          "path": "../native/core.hpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/fake_receiver.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/install.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/install.hpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/main.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/receiver.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/receiver.hpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/resources.xml",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/test_app.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/test_core.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/test_install.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/test_receiver.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../CMakeLists.txt",
+          "dest": "linux"
+        },
+        {
+          "type": "file",
+          "path": "io.github.SevenMyo.MyMirror.desktop",
+          "dest": "linux/flatpak"
+        },
+        {
+          "type": "file",
+          "path": "../../docs/brand/app-icon.svg",
+          "dest": "docs/brand"
+        },
+        {
+          "type": "file",
+          "path": "../../docs/brand/logo.png",
+          "dest": "docs/brand"
+        },
+        {
+          "type": "file",
+          "path": "../../docs/brand/app-icon.png",
+          "dest": "docs/brand"
         },
         {
           "type": "file",
           "path": "../../LICENSE"
-        },
-        {
-          "path": "smoke_test.py",
-          "type": "file"
         }
       ]
     }
@@ -172,10 +197,6 @@
     "/lib/*.la",
     "/share/aclocal",
     "/share/doc",
-    "/share/man",
-    "/share/tcl-build",
-    "/lib/python3.*/idlelib",
-    "/lib/python3.*/ensurepip",
-    "/lib/python3.*/turtledemo"
+    "/share/man"
   ]
 }
