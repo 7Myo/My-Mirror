@@ -24,8 +24,7 @@ jobs:
           ref: ${{ inputs.release_tag || github.ref }}
       - name: Build and test the native Linux application
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends cmake make g++ pkg-config libgtk-3-dev xvfb xauth
+          bash scripts/install-ci-deps.sh cmake make g++ pkg-config libgtk-3-dev xvfb xauth
           cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
           cmake --build linux/build -j2
           ctest --test-dir linux/build --output-on-failure
@@ -75,6 +74,11 @@ jobs:
             MyMirror.exe
             dist/MyMirror-Setup-x64.exe
           if-no-files-found: error
+  native:
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
+    uses: ./.github/workflows/linux-native.yml
+    with:
+      ref: ${{ inputs.release_tag || github.ref }}
   flatpak:
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
     uses: ./.github/workflows/linux.yml
@@ -82,7 +86,7 @@ jobs:
       ref: ${{ inputs.release_tag || github.ref }}
   release:
     if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')
-    needs: [linux, windows, flatpak]
+    needs: [linux, windows, native, flatpak]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

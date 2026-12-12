@@ -5,6 +5,7 @@ on:
     paths:
       - "linux/**"
       - ".github/workflows/linux.yml"
+      - "scripts/install-ci-deps.sh"
       - "docs/brand/**"
   workflow_call:
     inputs:
@@ -16,11 +17,12 @@ on:
     paths:
       - "linux/**"
       - ".github/workflows/linux.yml"
+      - "scripts/install-ci-deps.sh"
       - "logo.svg"
       - "docs/brand/**"
       - "LICENSE"
 concurrency:
-  group: flatpak-${{ github.ref }}
+  group: flatpak-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -34,8 +36,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
       - name: Install build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak-builder xvfb avahi-daemon
+          bash scripts/install-ci-deps.sh flatpak-builder xvfb xauth avahi-daemon
           sudo systemctl start avahi-daemon
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo

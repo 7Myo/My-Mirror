@@ -6,8 +6,13 @@ on:
   pull_request:
     paths: ['linux/**', 'tests/**', 'scripts/check-linux.sh', '.github/workflows/linux-native.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
 concurrency:
-  group: native-${{ github.ref }}
+  group: native-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -22,6 +27,8 @@ jobs:
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - name: Install distribution packages
         env:
           DEBIAN_FRONTEND: noninteractive
