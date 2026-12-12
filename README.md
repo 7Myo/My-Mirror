@@ -96,6 +96,8 @@ Les pistes **Lin**, **Sauge** et **Encre** ont été étudiées ; l’interface 
 
 ## Compilation et vérifications
 
+Le code applicatif Linux est dans [linux/native/](linux/native/) en C++17 ; Windows utilise C#/WinForms. Python sert uniquement aux outils facultatifs [de génération des images](scripts/build-assets.py) et [de vérification de la maquette](scripts/capture-themes.py). Il ne fait pas partie des dépendances de l’application.
+
 La version 1.6.0 améliore la réactivité du lanceur Windows et remplace l’interface Python Linux par une application native C++/GTK. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
 
 Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :
