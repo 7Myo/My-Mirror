@@ -94,6 +94,16 @@
         },
         {
           "type": "file",
+          "path": "../native/benchmark.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/capture.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
           "path": "../native/core.cpp",
           "dest": "linux/native"
         },
@@ -120,6 +130,11 @@
         {
           "type": "file",
           "path": "../native/main.cpp",
+          "dest": "linux/native"
+        },
+        {
+          "type": "file",
+          "path": "../native/platform.hpp",
           "dest": "linux/native"
         },
         {

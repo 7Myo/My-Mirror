@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "platform.hpp"
 #include <algorithm>
 #include <csignal>
 #include <filesystem>
@@ -20,7 +21,7 @@ struct Heartbeats { unsigned count = 0; gint64 last = 0, max_gap = 0; };
 int main(int argc, char** argv) {
     try {
         require(argc == 2, "Fixture path or --real required");
-        require(gtk_init_check(&argc, &argv), "GTK display required");
+        require(mirror::initialize_ui(&argc, &argv), "GTK display required");
         bool real = std::string(argv[1]) == "--real";
         char temporary[] = "/tmp/my-mirror-gui-XXXXXX";
         require(mkdtemp(temporary), "Temporary fixture directory");

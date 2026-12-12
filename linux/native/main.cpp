@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "platform.hpp"
 #include "install.hpp"
 #include <cerrno>
 #include <cstring>
@@ -22,7 +23,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc > 1) { std::cerr << "Options: --version, --install, --uninstall\n"; return 2; }
-    if (!gtk_init_check(&argc, &argv)) {
+    if (!mirror::initialize_ui(&argc, &argv)) {
         std::cerr << "Impossible d’ouvrir My Mirror : démarre-le dans une session graphique Linux (X11 ou Wayland).\n";
         return 1;
     }
