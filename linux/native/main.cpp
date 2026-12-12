@@ -10,7 +10,7 @@
 #include <unistd.h>
 int main(int argc, char** argv) {
     if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
-        std::cout << "My Mirror Linux 1.5.1 (C++/GTK)\n";
+        std::cout << "My Mirror Linux " MY_MIRROR_VERSION " (C++/GTK)\n";
         return 0;
     }
     if (argc >= 2 && (std::strcmp(argv[1], "--install") == 0 || std::strcmp(argv[1], "--uninstall") == 0)) {

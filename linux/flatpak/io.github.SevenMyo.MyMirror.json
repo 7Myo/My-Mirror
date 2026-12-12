@@ -200,6 +200,10 @@
         {
           "type": "file",
           "path": "../../LICENSE"
+        },
+        {
+          "type": "file",
+          "path": "../../VERSION"
         }
       ]
     }

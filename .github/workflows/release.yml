@@ -24,6 +24,8 @@ jobs:
           ref: ${{ inputs.release_tag || github.ref }}
       - name: Build and test the native Linux application
         run: |
+          bash scripts/check-version.sh
+          bash tests/test-publish-release.sh
           bash scripts/install-ci-deps.sh cmake make g++ pkg-config libgtk-3-dev xvfb xauth
           cmake -S linux -B linux/build -DCMAKE_BUILD_TYPE=Release
           cmake --build linux/build -j2
@@ -45,7 +47,8 @@ jobs:
         run: |
           .\build.ps1
           $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$pwd\MyMirror.exe").FileVersion
-          if ($version -ne '1.5.1') { throw "Unexpected version: $version" }
+          $expected = (Get-Content VERSION -Raw).Trim()
+          if ($version -ne $expected) { throw "Unexpected version: $version (expected $expected)" }
       - name: Build installer
         shell: powershell
         run: |
@@ -109,9 +112,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
-        run: |
-          cd dist
-          mv dist/MyMirror-Setup-x64.exe ./MyMirror-Setup-x64.exe
-          rmdir dist
-          sha256sum MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 MyMirror-Linux-x86_64.flatpak > SHA256SUMS
-          gh release create "$RELEASE_TAG" MyMirror.exe MyMirror-Setup-x64.exe MyMirror-Linux-x86_64 MyMirror-Linux-x86_64.flatpak SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "My Mirror ${RELEASE_TAG#v}" --notes-file ../RELEASE_NOTES.md --latest
+        run: bash scripts/publish-release.sh

@@ -1,7 +1,7 @@
 { lib, stdenv, cmake, pkg-config, gtk3, wrapGAppsHook3, makeWrapper, uxplay }:
 stdenv.mkDerivation {
   pname = "my-mirror";
-  version = "1.5.1";
+  version = lib.removeSuffix "\n" (builtins.readFile ../VERSION);
   src = ../.;
   cmakeDir = "../linux";
   nativeBuildInputs = [ cmake pkg-config wrapGAppsHook3 makeWrapper ];
