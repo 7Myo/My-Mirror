@@ -32,6 +32,8 @@ internal sealed class Mirror : Form
     ContextMenuStrip trayMenu;
     Form stream;
     IntPtr renderer;
+    IntPtr rendererHook;
+    WinEventCallback rendererCallback;
     bool closingStream;
     bool exiting;
     bool setupRequired;
@@ -145,6 +147,7 @@ internal sealed class Mirror : Form
         };
         FormClosed += delegate
         {
+            StopRendererWatch();
             mark.Image.Dispose();
             timer.Dispose();
             if (tray != null) tray.Dispose();
@@ -453,6 +456,9 @@ internal sealed class Mirror : Form
                 Close();
                 return;
             }
+            // A sink may resize or move its own window when the video caps change.
+            // Keep the embedded surface fitted even if a native event was missed.
+            if (stream != null) SizeStream();
             var process = child;
             int pid = process.Id;
             bool listening = !ready && await Task.Run(() => Listening(pid));
@@ -522,6 +528,7 @@ internal sealed class Mirror : Form
 
         renderer = window;
         stream = form;
+        WatchRenderer();
         form.Resize += delegate { SizeStream(); };
         form.FormClosing += delegate(object sender, FormClosingEventArgs e)
         {
@@ -533,11 +540,13 @@ internal sealed class Mirror : Form
         };
         form.FormClosed += delegate
         {
+            StopRendererWatch();
             stream = null;
             renderer = IntPtr.Zero;
             if (!exiting) Close();
         };
         form.Show();
+        SetWindowPos(window, IntPtr.Zero, 0, 0, form.ClientSize.Width, form.ClientSize.Height, 0x34);
         SizeStream();
         ShowWindow(window, 5);
         Hide();
@@ -556,9 +565,46 @@ internal sealed class Mirror : Form
 
     void SizeStream()
     {
-        if (stream != null && IsWindow(renderer))
-            SetWindowPos(renderer, IntPtr.Zero, 0, 0, stream.ClientSize.Width, stream.ClientSize.Height, 0x34);
+        if (stream == null || stream.IsDisposed || !IsWindow(renderer)) return;
+        Size target = stream.ClientSize;
+        if (target.Width <= 0 || target.Height <= 0 || stream.WindowState == FormWindowState.Minimized) return;
+        NativeRect client, bounds;
+        if (!GetClientRect(renderer, out client) || !GetWindowRect(renderer, out bounds)) return;
+        var origin = new NativePoint { X = bounds.Left, Y = bounds.Top };
+        if (!ScreenToClient(stream.Handle, ref origin)) return;
+        if (origin.X == 0 && origin.Y == 0 && client.Right - client.Left == target.Width && client.Bottom - client.Top == target.Height) return;
+        // No frame-change flag here: avoid redundant WM_SIZE/repaint loops.
+        SetWindowPos(renderer, IntPtr.Zero, 0, 0, target.Width, target.Height, 0x14);
     }
+
+    void WatchRenderer()
+    {
+        StopRendererWatch();
+        int owner;
+        GetWindowThreadProcessId(renderer, out owner);
+        rendererCallback = delegate(IntPtr hook, uint type, IntPtr window, int objectId, int childId, uint thread, uint time)
+        {
+            if (window == renderer && objectId == 0 && childId == 0 && !closingStream && !exiting) SizeStream();
+        };
+        // Out-of-context events are delivered on this UI thread, including for
+        // the foreign GStreamer window. Keep the delegate alive until unhooked.
+        rendererHook = SetWinEventHook(0x800B, 0x800B, IntPtr.Zero, rendererCallback, (uint)owner, 0, 0);
+    }
+
+    void StopRendererWatch()
+    {
+        if (rendererHook != IntPtr.Zero) UnhookWinEvent(rendererHook);
+        rendererHook = IntPtr.Zero;
+        rendererCallback = null;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct NativePoint { public int X, Y; }
+    delegate void WinEventCallback(IntPtr hook, uint type, IntPtr window, int objectId, int childId, uint thread, uint time);
+    [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint first, uint last, IntPtr module, WinEventCallback callback, uint process, uint thread, uint flags);
+    [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out NativeRect rectangle);
+    [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr window, ref NativePoint point);
 
     static IntPtr FindRenderer(int pid)
     {
