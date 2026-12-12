@@ -8,9 +8,21 @@ import subprocess
 import sys
 import threading
 import time
-import tkinter as tk
 from pathlib import Path
-from tkinter import messagebox
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox
+except ImportError:
+    message = "Tkinter manque. Ubuntu/Debian : installe python3-tk. Arch : installe tk. NixOS : utilise le paquet Nix My Mirror."
+    print(message, file=sys.stderr)
+    for program, arguments in (("zenity", ["--error", "--title=My Mirror", "--text=" + message]),
+                               ("kdialog", ["--error", message, "--title", "My Mirror"])):
+        path = shutil.which(program)
+        if path:
+            subprocess.run([path, *arguments], check=False)
+            break
+    raise SystemExit(1)
 
 NAME = "My-Mirror"
 BACKGROUND = "#ffffff"
@@ -72,16 +84,39 @@ def receiver_listening(process):
                 sockets.add(target[8:-1])
         for family in ('tcp', 'tcp6'):
             table = Path('/proc') / str(process.pid) / 'net' / family
-            if not table.exists():
+            try:
+                with table.open() as rows:
+                    next(rows, None)
+                    for row in rows:
+                        fields = row.split()
+                        if (len(fields) > 9 and fields[3] == '0A'
+                                and fields[1].endswith(':1B63') and fields[9] in sockets):  # 7011
+                            return True
+            except FileNotFoundError:
                 continue
-            for row in table.read_text().splitlines()[1:]:
-                fields = row.split()
-                if (len(fields) > 9 and fields[3] == '0A'
-                        and fields[1].endswith(':1B63') and fields[9] in sockets):  # 7011
-                    return True
     except OSError:
         pass
     return False
+
+
+class ReadinessProbe:
+    """Inspect sockets off the Tk thread; stop all probing once ready."""
+    def __init__(self, process):
+        self.ready = False
+        self.cancelled = threading.Event()
+        self.thread = threading.Thread(target=self.run, args=(process,), daemon=True)
+        self.thread.start()
+
+    def run(self, process):
+        while not self.cancelled.is_set() and process.poll() is None:
+            if receiver_listening(process):
+                self.ready = True
+                return
+            if self.cancelled.wait(0.2):
+                return
+
+    def cancel(self):
+        self.cancelled.set()
 
 
 class LogTail:
@@ -114,6 +149,8 @@ class Mirror:
         self.root = root
         self.process = None
         self.log = None
+        self.probe = None
+        self.poll_id = None
         self.closed = False
         self.preparing = False
         self.result = None
@@ -165,7 +202,12 @@ class Mirror:
         self.action.pack(anchor="w", pady=8)
         self.label("Created by 7myo", foreground="#525860")
         root.after_idle(self.start)
-        root.after(400, self.poll)
+        self.schedule_poll(200)
+
+    def schedule_poll(self, delay):
+        if self.poll_id is not None:
+            self.root.after_cancel(self.poll_id)
+        self.poll_id = self.root.after(delay, self.poll)
 
     def label(self, text, font="TkDefaultFont", foreground=FOREGROUND, underline=-1):
         label = tk.Label(self.root, text=text, font=font, bg=BACKGROUND, fg=foreground,
@@ -191,12 +233,14 @@ class Mirror:
             self.status.config(text=str(error))
             return
         self.log = LogTail(self.process.stdout)
+        self.probe = ReadinessProbe(self.process)
         self.ready = False
         self.started_at = time.monotonic()
         self.exited_at = None
         self.code_value.set(code)
         self.status.config(text="Démarrage du récepteur…")
         self.action.pack_forget()
+        self.schedule_poll(50)
 
     def restart(self):
         if self.preparing or self.stopping or self.closing:
@@ -228,6 +272,7 @@ class Mirror:
         self.audio_button.config(state="disabled")
         self.status.config(text="Installation des composants AirPlay…")
         threading.Thread(target=self.install, args=(command,), daemon=True).start()
+        self.schedule_poll(50)
 
     def install(self, command):
         try:
@@ -246,6 +291,7 @@ class Mirror:
             self.result = str(error)
 
     def poll(self):
+        self.poll_id = None
         if self.closed:
             return
         if self.stop_result is not None:
@@ -273,7 +319,7 @@ class Mirror:
             if self.exited_at is None:
                 self.exited_at = time.monotonic()
             if self.log.thread.is_alive() and time.monotonic() - self.exited_at < 1:
-                self.root.after(50, self.poll)
+                self.schedule_poll(50)
                 return
             detail = self.log.tail()
             self.stop()
@@ -281,14 +327,14 @@ class Mirror:
             if detail:
                 messagebox.showerror("My Mirror", detail[-3000:], parent=self.root)
         elif not self.stopping and self.process is not None and not self.ready:
-            if receiver_listening(self.process):
+            if self.probe.ready:
                 self.ready = True
                 self.status.config(text="Prêt à se connecter")
             elif time.monotonic() - self.started_at >= 15:
                 self.stop()
                 self.status.config(text="Aucun port AirPlay ne répond. Vérifie Avahi puis réessaie.")
-        delay = 50 if self.stopping else 200 if self.process is not None and not self.ready else 1000
-        self.root.after(delay, self.poll)
+        delay = 50 if self.stopping or self.preparing else 200 if self.process is not None and not self.ready else 1000
+        self.schedule_poll(delay)
 
     def stop(self):
         if self.stopping:
@@ -298,9 +344,12 @@ class Mirror:
             self.finish_stop()
             return
         self.stopping = True
+        if self.probe is not None:
+            self.probe.cancel()
         self.audio_button.config(state="disabled")
         self.action.pack_forget()
         threading.Thread(target=self.stop_worker, args=(self.process,), daemon=True).start()
+        self.schedule_poll(50)
 
     def stop_worker(self, process):
         try:
@@ -310,6 +359,9 @@ class Mirror:
             self.stop_result = "Arrêt du moteur impossible : " + str(error)
 
     def release_receiver(self):
+        if self.probe is not None:
+            self.probe.cancel()
+            self.probe = None
         self.process = None
         self.log = None
         self.ready = False

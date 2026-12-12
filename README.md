@@ -88,6 +88,8 @@ Les pistes **Lin**, **Sauge** et **Encre** ont été étudiées ; l’interface 
 
 ## Compilation et vérifications
 
+Les sources de développement améliorent aussi la réactivité du lanceur Windows et Linux : opérations lentes en arrière-plan, arrêt sans bloquer l’interface et suppression d’un lancement Python redondant. Le [détail des optimisations et des tests](docs/performance.md) explique les changements, les langages conservés et les limites des mesures vidéo.
+
 Sur Windows x64, compile le lanceur avec le compilateur .NET Framework fourni par Windows :
 
 ```powershell

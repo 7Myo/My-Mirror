@@ -36,6 +36,10 @@ internal sealed class Mirror : Form
     bool exiting;
     bool setupRequired;
     bool preparing;
+    bool stopping;
+    bool polling;
+    bool allowClose;
+    bool closePending;
     Process child;
     EngineJob job;
     readonly Stopwatch startup = new Stopwatch();
@@ -112,21 +116,32 @@ internal sealed class Mirror : Form
         retry.Click += async delegate
         {
             if (setupRequired) await PrepareReceiver();
-            else TryStart();
+            else await TryStart();
         };
-        airPlayAudio.Click += delegate
+        airPlayAudio.Click += async delegate
         {
-            if (child == null) return;
-            if (TryStop()) TryStart();
+            if (child == null || preparing || stopping) return;
+            if (await TryStop()) await TryStart();
             else airPlayAudio.Checked = !airPlayAudio.Checked;
         };
-        timer.Tick += delegate { Poll(); };
-        FormClosing += delegate(object sender, FormClosingEventArgs e)
+        timer.Tick += async delegate { await Poll(); };
+        FormClosing += async delegate(object sender, FormClosingEventArgs e)
         {
-            if (preparing) { e.Cancel = true; return; }
+            if (allowClose) return;
+            e.Cancel = true;
+            if (preparing) return;
+            if (stopping)
+            {
+                if (!exiting) { exiting = true; closePending = true; }
+                return;
+            }
             exiting = true;
-            if (child == null) CloseStream();
-            else if (!TryStop()) { exiting = false; e.Cancel = true; }
+            if (await TryStop())
+            {
+                allowClose = true;
+                Close();
+            }
+            else exiting = false;
         };
         FormClosed += delegate
         {
@@ -138,7 +153,7 @@ internal sealed class Mirror : Form
         trayMenu = new ContextMenuStrip();
         trayMenu.Items.Add("Quitter My Mirror", null, delegate { Close(); });
         tray = new NotifyIcon { Icon = Icon, Text = "My Mirror", ContextMenuStrip = trayMenu, Visible = true };
-        if (autoStart) Shown += async delegate { TryStart(); await CheckUpdate(); };
+        if (autoStart) Shown += async delegate { await TryStart(); await CheckUpdate(); };
         else retry.Visible = true;
     }
 
@@ -162,7 +177,7 @@ internal sealed class Mirror : Form
 
     async Task InstallUpdate(AppUpdate update)
     {
-        if (preparing || stream != null) return;
+        if (preparing || stopping || stream != null) return;
         preparing = true;
         updateButton.Enabled = false;
         string download = null;
@@ -170,7 +185,7 @@ internal sealed class Mirror : Form
         {
             string target = typeof(Mirror).Assembly.Location;
             download = await update.Download(target);
-            if (stream != null || !TryStop()) return;
+            if (stream != null || !await TryStop()) return;
             AppUpdate.Schedule(target, download);
             download = null;
             preparing = false;
@@ -189,19 +204,22 @@ internal sealed class Mirror : Form
                 catch (UnauthorizedAccessException) { }
             }
             preparing = false;
-            if (!IsDisposed) updateButton.Enabled = true;
+            if (!IsDisposed) retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = true;
         }
     }
 
-    void TryStart()
+    async Task TryStart()
     {
-        if (child != null || preparing) return;
+        if (child != null || preparing || stopping || exiting) return;
+        preparing = true;
+        retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = false;
         setupRequired = false;
         retry.Text = "&Réessayer";
+        status.Text = "Démarrage du récepteur…";
         bool prepared = false;
         try
         {
-            if (ReceiverSetup.NeedsSetup(Engine))
+            if (await Task.Run(() => ReceiverSetup.NeedsSetup(Engine)))
             {
                 setupRequired = true;
                 status.Text = "Une préparation est nécessaire au premier lancement.";
@@ -209,26 +227,30 @@ internal sealed class Mirror : Form
                 retry.Visible = true;
                 return;
             }
-            if (File.Exists(MachineArgs)) throw new InvalidOperationException("Une configuration UxPlay est imposée dans ProgramData. Elle doit être gérée par l’administrateur.");
-            var engines = Process.GetProcessesByName("uxplay-windows");
-            try
-            {
-                if (engines.Any(p => !p.HasExited))
-                    throw new InvalidOperationException("UxPlay tourne déjà. Fais un clic droit sur son icône près de l’horloge, choisis Quitter, puis clique sur Réessayer.");
-            }
-            finally { foreach (var engine in engines) engine.Dispose(); }
-            Restore();
-            using (var svc = new ServiceController("Bonjour Service"))
-                if (svc.Status != ServiceControllerStatus.Running) throw new InvalidOperationException("Le service Bonjour doit être démarré.");
             string code = MakeCode();
-            Directory.CreateDirectory(Path.GetDirectoryName(ArgsFile));
-            string config = EngineArguments(code, airPlayAudio.Checked);
-            SaveRecovery(config);
-            prepared = true;
-            WriteFile(ArgsFile, Utf8.GetBytes(config));
-            job = new EngineJob();
-            child = Process.Start(new ProcessStartInfo(Engine) { WorkingDirectory = Path.GetDirectoryName(Engine), UseShellExecute = false });
-            job.Attach(child);
+            bool audio = airPlayAudio.Checked;
+            await Task.Run(() =>
+            {
+                if (File.Exists(MachineArgs)) throw new InvalidOperationException("Une configuration UxPlay est imposée dans ProgramData. Elle doit être gérée par l’administrateur.");
+                var engines = Process.GetProcessesByName("uxplay-windows");
+                try
+                {
+                    if (engines.Any(p => !p.HasExited))
+                        throw new InvalidOperationException("UxPlay tourne déjà. Fais un clic droit sur son icône près de l’horloge, choisis Quitter, puis clique sur Réessayer.");
+                }
+                finally { foreach (var engine in engines) engine.Dispose(); }
+                Restore();
+                using (var svc = new ServiceController("Bonjour Service"))
+                    if (svc.Status != ServiceControllerStatus.Running) throw new InvalidOperationException("Le service Bonjour doit être démarré.");
+                Directory.CreateDirectory(Path.GetDirectoryName(ArgsFile));
+                string config = EngineArguments(code, audio);
+                SaveRecovery(config);
+                prepared = true;
+                WriteFile(ArgsFile, Utf8.GetBytes(config));
+                job = new EngineJob();
+                child = Process.Start(new ProcessStartInfo(Engine) { WorkingDirectory = Path.GetDirectoryName(Engine), UseShellExecute = false });
+                job.Attach(child);
+            });
             startup.Restart();
             ready = false;
             rejectedRenderer = IntPtr.Zero;
@@ -244,7 +266,7 @@ internal sealed class Mirror : Form
             {
                 if (child != null)
                 {
-                    if (TryStop()) status.Text = error;
+                    if (await TryStop()) status.Text = error;
                     return;
                 }
                 ReleaseJob();
@@ -253,13 +275,18 @@ internal sealed class Mirror : Form
             status.Text = error;
             retry.Visible = child == null;
         }
+        finally
+        {
+            preparing = false;
+            retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = true;
+        }
     }
 
     async Task PrepareReceiver()
     {
         if (preparing) return;
         preparing = true;
-        retry.Enabled = false;
+        retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = false;
         status.Text = "Préparation d’AirPlay…";
         try
         {
@@ -274,9 +301,9 @@ internal sealed class Mirror : Form
         finally
         {
             preparing = false;
-            retry.Enabled = true;
+            retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = true;
         }
-        TryStart();
+        await TryStart();
     }
 
     static string EngineArguments(string code, bool withAudio)
@@ -341,26 +368,45 @@ internal sealed class Mirror : Form
         File.Delete(RecoveryFile);
     }
 
-    bool TryStop(bool fromStream = false, string message = "Récepteur arrêté.")
+    async Task<bool> TryStop(string message = "Récepteur arrêté.")
     {
+        if (stopping) return false;
+        stopping = true;
+        timer.Stop();
+        retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = false;
+        if (child != null) status.Text = "Arrêt du récepteur…";
         try
         {
-            if (child != null && !child.HasExited)
+            await Task.Run(() =>
             {
-                bool attached = job != null && job.Attached;
-                ReleaseJob();
-                if (!attached)
+                if (child != null && !child.HasExited)
                 {
-                    try { child.Kill(); }
-                    catch (InvalidOperationException) { if (!child.HasExited) throw; }
+                    bool attached = job != null && job.Attached;
+                    ReleaseJob();
+                    if (!attached)
+                    {
+                        try { child.Kill(); }
+                        catch (InvalidOperationException) { if (!child.HasExited) throw; }
+                    }
+                    if (!child.WaitForExit(3000)) throw new InvalidOperationException("UxPlay ne s’est pas encore arrêté.");
                 }
-                if (!child.WaitForExit(3000)) throw new InvalidOperationException("UxPlay ne s’est pas encore arrêté.");
-            }
+            });
             Finish(message);
-            if (!fromStream) CloseStream();
+            CloseStream();
             return true;
         }
         catch (Exception e) { status.Text = e.Message; return false; }
+        finally
+        {
+            stopping = false;
+            retry.Enabled = airPlayAudio.Enabled = updateButton.Enabled = !preparing;
+            if (child != null) timer.Start();
+            if (closePending)
+            {
+                closePending = false;
+                BeginInvoke(new Action(Close));
+            }
+        }
     }
 
     void Finish(string message)
@@ -384,15 +430,17 @@ internal sealed class Mirror : Form
         job = null;
     }
 
-    void Poll()
+    async Task Poll()
     {
+        if (polling || stopping || preparing) return;
+        polling = true;
         try
         {
             if (child == null) return;
             if (child.HasExited)
             {
-                Finish("Le moteur AirPlay s’est arrêté. Vérifie Bonjour et ferme tout autre récepteur.");
                 if (stream != null) Close();
+                else Finish("Le moteur AirPlay s’est arrêté. Vérifie Bonjour et ferme tout autre récepteur.");
                 return;
             }
             if (stream != null && (!IsWindow(renderer) || !IsWindowVisible(renderer)))
@@ -400,14 +448,18 @@ internal sealed class Mirror : Form
                 Close();
                 return;
             }
-            if (!ready && Listening(child.Id))
+            var process = child;
+            int pid = process.Id;
+            bool listening = !ready && await Task.Run(() => Listening(pid));
+            if (child != process || stopping || exiting) return;
+            if (!ready && listening)
             {
                 ready = true;
                 status.Text = "Prêt à se connecter";
             }
             else if (!ready && startup.Elapsed.TotalSeconds >= 15)
             {
-                TryStop(false, "Aucun port AirPlay ne répond. Ferme les autres récepteurs et clique sur Réessayer.");
+                await TryStop("Aucun port AirPlay ne répond. Ferme les autres récepteurs et clique sur Réessayer.");
                 return;
             }
             if (stream == null)
@@ -421,6 +473,7 @@ internal sealed class Mirror : Form
             }
         }
         catch (Exception e) { status.Text = e.Message; }
+        finally { polling = false; }
     }
 
     void CloseStream()
@@ -469,7 +522,8 @@ internal sealed class Mirror : Form
         {
             if (!closingStream)
             {
-                e.Cancel = !TryStop(true);
+                e.Cancel = true;
+                Close();
             }
         };
         form.FormClosed += delegate

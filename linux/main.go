@@ -30,10 +30,8 @@ func main() {
         notify("Installe Python 3 et Tkinter. Ubuntu/Debian : python3 python3-tk. Arch : python tk. NixOS : utilise le paquet Nix My Mirror.")
         os.Exit(1)
     }
-    if err := exec.Command(python, "-c", "import tkinter").Run(); err != nil {
-        notify("Tkinter manque. Ubuntu/Debian : installe python3-tk. Arch : installe tk. NixOS : utilise le paquet Nix My Mirror.")
-        os.Exit(1)
-    }
+    // The embedded script reports a missing Tkinter itself, in this interpreter.
+    // Avoid starting Python twice on every launch.
     if err := syscall.Exec(python, []string{python, "-c", source}, os.Environ()); err != nil {
         notify("My Mirror ne peut pas démarrer. Vérifie la session graphique Linux et les composants Python/Tkinter.")
         os.Exit(1)

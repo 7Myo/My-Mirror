@@ -1,9 +1,13 @@
 import importlib.util
+import contextlib
+import io
 import os
 from pathlib import Path
 import socket
+import runpy
 import subprocess
 import sys
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -22,6 +26,8 @@ class ReceiverRecovery(unittest.TestCase):
         app.started_at = 0
         app.exited_at = None
         app.process = app.log = app.result = None
+        app.probe = Mock(ready=False)
+        app.poll_id = None
         for name in ('root', 'action', 'status', 'code_value', 'audio', 'audio_button'):
             setattr(app, name, Mock())
         app.audio.get.return_value = True
@@ -122,7 +128,7 @@ class ReceiverRecovery(unittest.TestCase):
         app.ready = False
         app.process = Mock()
         app.process.poll.return_value = None
-        with patch.object(module, 'receiver_listening', return_value=False), patch.object(app, 'stop') as stop:
+        with patch.object(app, 'stop') as stop:
             app.poll()
         stop.assert_called_once()
         app.status.config.assert_called_with(text='Aucun port AirPlay ne répond. Vérifie Avahi puis réessaie.')
@@ -132,10 +138,71 @@ class ReceiverRecovery(unittest.TestCase):
         app.ready = False
         app.process = Mock()
         app.process.poll.return_value = None
-        with patch.object(module, 'receiver_listening', return_value=True):
-            app.poll()
+        app.probe.ready = True
+        app.poll()
         self.assertTrue(app.ready)
         app.status.config.assert_called_with(text='Prêt à se connecter')
+
+    def test_stop_interrupts_idle_poll_without_duplicate_callbacks(self):
+        app = self.app()
+        app.poll_id = 'idle-poll'
+        app.process = Mock()
+        with patch.object(module.threading, 'Thread'):
+            app.stop()
+        app.root.after_cancel.assert_called_once_with('idle-poll')
+        app.root.after.assert_called_once_with(50, app.poll)
+        app.probe.cancel.assert_called_once()
+
+    def test_old_probe_cannot_mark_restarted_receiver_ready(self):
+        app = self.app()
+        old_probe = app.probe
+        app.release_receiver()
+        old_probe.ready = True
+        app.probe = Mock(ready=False)
+        app.process = Mock()
+        app.process.poll.return_value = None
+        app.ready = False
+        app.started_at = module.time.monotonic()
+        app.poll()
+        self.assertFalse(app.ready)
+
+
+class ReadinessChecks(unittest.TestCase):
+    def test_missing_tkinter_reports_dependency_in_same_interpreter(self):
+        error = io.StringIO()
+        with patch.dict(sys.modules, {'tkinter': None}), patch.object(module.shutil, 'which', return_value=None), contextlib.redirect_stderr(error):
+            with self.assertRaises(SystemExit) as result:
+                runpy.run_path(spec.origin)
+        self.assertEqual(result.exception.code, 1)
+        self.assertIn('Tkinter manque', error.getvalue())
+
+    def test_probe_runs_off_caller_and_stops_after_readiness(self):
+        caller = threading.get_ident()
+        checked = []
+
+        def listen(process):
+            checked.append(threading.get_ident())
+            return True
+
+        process = Mock()
+        process.poll.return_value = None
+        with patch.object(module, 'receiver_listening', side_effect=listen):
+            probe = module.ReadinessProbe(process)
+            probe.thread.join(timeout=2)
+        self.assertTrue(probe.ready)
+        self.assertFalse(probe.thread.is_alive())
+        self.assertEqual(len(checked), 1)
+        self.assertNotEqual(checked[0], caller)
+
+    def test_cancellation_interrupts_probe_wait(self):
+        process = Mock()
+        process.poll.return_value = None
+        with patch.object(module, 'receiver_listening', return_value=False):
+            probe = module.ReadinessProbe(process)
+            probe.cancel()
+            probe.thread.join(timeout=2)
+        self.assertFalse(probe.thread.is_alive())
+        self.assertFalse(probe.ready)
 
 
 class RealProcessChecks(unittest.TestCase):

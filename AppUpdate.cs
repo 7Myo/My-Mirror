@@ -53,10 +53,13 @@ internal sealed class AppUpdate
         try
         {
             using (var client = Client()) await client.DownloadFileTaskAsync(new Uri(url), path);
-            using (var hash = SHA256.Create())
-            using (var file = File.OpenRead(path))
-                if (!string.Equals(BitConverter.ToString(hash.ComputeHash(file)).Replace("-", ""), digest, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("La mise à jour téléchargée ne correspond pas à la release.");
+            await Task.Run(() =>
+            {
+                using (var hash = SHA256.Create())
+                using (var file = File.OpenRead(path))
+                    if (!string.Equals(BitConverter.ToString(hash.ComputeHash(file)).Replace("-", ""), digest, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("La mise à jour téléchargée ne correspond pas à la release.");
+            });
             return path;
         }
         catch { File.Delete(path); throw; }

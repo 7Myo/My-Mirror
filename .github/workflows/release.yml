@@ -54,6 +54,11 @@ jobs:
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\MyMirror.iss
           if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+      - name: Check asynchronous receiver lifecycle
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -STA -File .\scripts\check-windows-responsiveness.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Receiver lifecycle check failed" }
       - name: Check Windows installation and capture interface
         shell: powershell
         run: |
